@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f12">
+<title>C4 Infrastruktur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a staff officer's field manual you can tap, calm and exact
+   IDEA a digital operations map: terrain, echelons, links, like a planning table
+   PICTURE draggable 3D battlefield with nodes, data links and cloud/fog/edge zones; 3D layer stack
+   COLOUR map paper / night graphite, friendly blue, cloud-fog-edge tones, orange-red for selection, green unclassified banner
+   TYPE Barlow Condensed display + Barlow text
+   LAYOUT phone: banner, title, scene, filters, detail card, bottom tabs; desktop: scene left, panel right */
+:root{color-scheme:dark;--bg:#0a0f12;--ink:#d3dfdc;--mut:#7f9692;--panel:#10181c;--line:#1f2d32;--sky1:#0b1317;--sky2:#05090b;--acc:#d9a032;--blue:#2bb7cc;--cCloud:#3f7fb8;--cFog:#2a9a8a;--cEdge:#8c9440;--sat:#9a80e0;--tac:#46b46e;--mesh:#d9a032;--tdl:#d04a7c;--sea:#0f3445;--lFi:#6f8286;--lLan:#4d5f63;--lSat:#6a55a8;--lLos:#1b7c8b;--lTac:#2c7a4a;--lMesh:#9a7022;--lTdl:#8f3656}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.ban{background:#0d5c31;color:#fff;text-align:center;font:600 13px/1.25 Barlow,sans-serif;padding:6px 16px;padding-top:max(6px,env(safe-area-inset-top))}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:54px;border:0;background:none;color:var(--mut);font:600 15px/1.1 'Barlow Condensed',sans-serif;cursor:pointer;border-top:3px solid transparent}
+nav button[aria-current=true]{color:var(--ink);border-top-color:var(--acc)}
+nav button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.view{display:none}
+.view.on{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,4vw,env(safe-area-inset-left)) 32px}
+h1{font:700 clamp(30px,7.5vw,46px)/1.05 'Barlow Condensed',sans-serif;letter-spacing:-.01em;margin:4px 0 6px;text-wrap:balance}
+h2{font:700 clamp(22px,5vw,28px)/1.1 'Barlow Condensed',sans-serif;margin:28px 0 8px}
+h3{font:600 17px/1.3 Barlow,sans-serif;margin:16px 0 4px}
+p{margin:0 0 10px;max-width:68ch}
+.lead{color:var(--mut);margin-bottom:14px}
+.fig{position:relative;height:clamp(300px,100vw,560px);max-height:62vh;background:linear-gradient(var(--sky1),var(--sky2));border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:grab;touch-action:none}
+.tools.t{top:10px;bottom:auto;left:10px;right:auto}
+#selb{color:var(--acc);max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+svg text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.tools.l{left:10px;right:auto;bottom:64px}
+.btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.btn[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 22%,var(--panel));border-color:var(--blue)}
+.hint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mut)}
+.row{margin-top:12px}
+.lbl{font-size:13px;color:var(--mut);margin-bottom:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 22%,var(--panel));color:var(--ink);border-color:var(--blue)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.card h2{margin-top:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{font-size:13px;padding:2px 9px;border-radius:6px;background:color-mix(in srgb,var(--ink) 9%,transparent);white-space:nowrap}
+.tag.Cloud{background:var(--cCloud);color:#fff}
+.tag.Fog{background:var(--cFog);color:#fff}
+.tag.Edge{background:var(--cEdge);color:#fff}
+.kv{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 0}
+.kv b{display:block;font-weight:600;margin-top:10px}
+.envbox{border-left:4px solid var(--acc);padding:8px 12px;margin-top:12px;background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:0 8px 8px 0}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:6px 16px;margin-top:8px;font-size:15px}
+.leg div{display:flex;gap:10px;align-items:center}
+.leg svg{flex:none}
+.lk{fill:none;stroke-width:2.2;stroke-linecap:round}
+.fiber{stroke:var(--lFi);stroke-dasharray:10 5}
+.lan{stroke:var(--lLan);stroke-dasharray:6 6}
+.satcom{stroke:var(--lSat);stroke-dasharray:14 6}
+.los{stroke:var(--lLos);stroke-dasharray:8 4}
+.tac{stroke:var(--lTac);stroke-dasharray:2 4}
+.mesh{stroke:var(--lMesh);stroke-dasharray:6 4}
+.tdl{stroke:var(--lTdl);stroke-dasharray:9 3 3 5}
+.flow{animation:fl 3s linear infinite}
+.flow{animation-duration:9s}
+@keyframes fl{to{stroke-dashoffset:-60}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.n{cursor:pointer;transition:opacity .2s}
+.dim{opacity:.18}
+.ldim{opacity:.1}
+.lhi{stroke-width:3.6}
+.combo{position:relative;margin-bottom:12px}
+.cbx{display:flex;gap:8px}
+.cbx input{flex:1;font:600 16px Barlow,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+.cbx input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#tl{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:min(60vh,440px);overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 16px/1.3 Barlow,sans-serif;padding:10px 14px;min-height:52px;cursor:pointer}
+.opt small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--mut);margin-top:2px}
+.opt[aria-selected=true]{color:var(--acc)}
+.opt:hover,.opt:focus-visible{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#cap{position:absolute;left:10px;right:10px;top:10px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:500 14px/1.35 Barlow,sans-serif;pointer-events:none}
+.fig:not(.topic) #cap{display:none}
+.fig{border:1px solid var(--line)}
+.fig.full{position:fixed!important;inset:0;z-index:40;height:100%!important;max-height:none!important;border-radius:0;border:0}
+.fig.full .tools:not(.t){bottom:max(10px,env(safe-area-inset-bottom))}
+.fig.full .tools.l{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 54px)}
+.fig.full .tools.t,.fig.full #cap{top:max(10px,env(safe-area-inset-top))}
+.fig.topic #grid{display:none}
+.fig.topic #fo,.fig.topic #names,.fig.topic .tools.t{display:none}
+.bars .r{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px;margin:5px 0}
+.bar{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.ech{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px}
+.ech .card{margin:0}
+.big{font:700 clamp(30px,8vw,44px)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.outs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.out small{display:block;font-size:13px;color:var(--mut)}
+.stackbar{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:10px 0 4px}
+.stackbar i{display:block;height:100%}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+input[type=search]{width:100%;font:16px Barlow,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+ul{padding-left:1.2em;margin:6px 0}
+li{margin:4px 0}
+.gl dt{font-weight:600;margin-top:14px}
+.gl dd{margin:2px 0 0;color:var(--ink);max-width:68ch}
+.gl dd small{color:var(--mut)}
+.ladder{display:grid;gap:6px;margin-top:8px}
+.ladder div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.ladder b{font:700 20px 'Barlow Condensed',sans-serif;color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(min-width:900px){.sc{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}.sc .fig{height:min(74vh,680px);position:sticky;top:12px}.sc .card:first-child{margin-top:0}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<div class="ban">UKLASSIFICERET · generisk oversigt bygget på åbne kilder</div>
+<main id="main">
+
+<section class="view" id="v-scene">
+<div class="wrap">
+<h1>Kamppladsens digitale infrastruktur</h1>
+<p class="lead">Vælg en illustration i menuen. Overblikket viser hele kamppladsen, og de øvrige emner forklarer ét begreb ad gangen, med fokus på det, en chef skal tage stilling til.</p>
+<div class="combo"><label class="lbl" for="tq">Illustration</label><div class="cbx"><input id="tq" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="tl" placeholder="Søg, fx mesh, satellit eller strøm"><button class="btn" id="tb" aria-label="Vis alle emner">▾</button></div><div id="tl" role="listbox" hidden></div></div>
+<div class="sc">
+<div>
+<div class="fig" id="fig" style="height:clamp(440px,145vw,860px);max-height:calc(100svh - 140px)"><canvas id="cv"></canvas><canvas id="ov" role="img" aria-label="3D-kort over kamppladsens netværk"></canvas>
+<div class="tools t"><button class="btn" id="selb"></button></div>
+<div id="cap" aria-live="polite"></div>
+<div class="tools l"><button class="btn" id="full" aria-pressed="false">Fuld</button><button class="btn" id="names" aria-pressed="false">Navne</button><button class="btn" id="grid">Hex</button></div>
+<div class="tools"><button class="btn" id="zo" aria-label="Zoom ud">−</button><button class="btn" id="zi" aria-label="Zoom ind">+</button><button class="btn" id="fo">Fokus</button><button class="btn" id="fa">Alt</button></div>
+</div>
+<p class="note">Én finger flytter kortet. To fingre zoomer, drejer og vipper (træk dem op eller ned). På computer: træk for at flytte, højreklik og træk for at dreje, scroll for at zoome. Afstandene er komprimeret, så alle niveauer kan ses på én gang.</p>
+<div id="ovOnly"><div class="row"><div class="lbl">Lag i det digitale kontinuum</div><div class="chips" id="layChips"></div></div>
+<div class="row"><div class="lbl">Domæne</div><div class="chips" id="domChips"></div></div></div>
+<div class="row"><div class="lbl">Miljø</div><div class="chips" id="envChips"></div></div>
+</div>
+<div id="side"></div>
+</div>
+<div id="legWrap"><h2>Forbindelsestyper</h2>
+<div class="leg" id="legend"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-lag">
+<div class="wrap">
+<h1>Fra strøm til beslutning</h1>
+<p class="lead">Al militær IT kan beskrives som lag oven på hinanden. Hvert lag afhænger af laget under. Tryk på et lag.</p>
+<div class="two">
+<div><div class="fig" id="fig2"><svg id="stack" role="img" aria-label="3D-lagmodel"></svg></div></div>
+<div id="layDet"></div>
+</div>
+<h2>Hvor sidder BMS?</h2>
+<p>Et Battle Management System (BMS) er <b>software</b> på det taktiske niveau: det viser egne og fjendtlige enheder på et digitalt kort, sender ordrer og standardmeldinger og deler et fælles billede. Det er hverken et netværk eller en server. BMS ligger i lag 6 (applikationer), kører på hardware i lag 2 (køretøjscomputer, håndholdt enhed, rugged server) og er helt afhængig af lag 3 (radio og mesh). Når BMS "ikke virker", sidder fejlen ofte i et af lagene nedenunder.</p>
+<h2>Fra C2 til C5ISR</h2>
+<p>Bogstaverne lægger teknologi oven på den samme kerne: chefens beslutning og autoritet.</p>
+<div class="ladder" id="ladder"></div>
+</div>
+</section>
+
+<section class="view" id="v-niv">
+<div class="wrap">
+<h1>Cloud, fog og edge på hvert niveau</h1>
+<p class="lead">Jo tættere på fronten, desto mindre regnekraft og båndbredde, og desto mere mobilitet og afbrydelser. Derfor skal data og tjenester være fordelt.</p>
+<div class="ech" id="ech"></div>
+<h2>Hvorfor ikke bare én stor cloud?</h2>
+<p>En central cloud har enorm kapacitet, men ved fronten er forbindelsen ofte <b>afbrudt, intermitterende eller med lav båndbredde</b> (DDIL). Et kampkøretøj kan ikke vente på en server 2.000 km væk. NATO's tilgang er derfor et sammenhængende digitalt kontinuum: cloud til tung lagring og analyse, fog tæt på operationen til lokale kopier af data og tjenester, og edge ombord på platformen, hvor det kritiske regnes med det samme.</p>
+<p>Data flyder begge veje. <b>Opad</b> sendes filtrerede sensordata, meldinger og status, ikke rå video. <b>Nedad</b> sendes ordrer, efterretning og opdaterede modeller. Når forbindelsen kommer tilbage, synkroniseres lagene igen.</p>
+<h2>PACE: altid en plan B, C og D</h2>
+<div class="scroll"><table><thead><tr><th>Trin</th><th>Eksempel ved brigade</th><th>Typisk kapacitet</th></tr></thead><tbody id="pace"></tbody></table></div>
+<p class="note">Eksemplet er generisk. Den konkrete PACE-plan afhænger af mission, terræn og trussel.</p>
+<h2>Det binder nationerne sammen</h2>
+<p><b>NATO Digital Backbone</b> er alliancens rygrad, der skal forbinde NATO's egne systemer med nationernes netværk på tværs af domænerne og fra strategisk til taktisk niveau. <b>Federated Mission Networking (FMN)</b> er rammen for, hvordan nationer på forhånd aftaler standarder og procedurer, så deres systemer kan kobles i ét missionsnetværk fra "dag nul". Erfaringerne fra Afghanistan Mission Network ligger bag.</p>
+</div>
+</section>
+
+<section class="view" id="v-env">
+<div class="wrap">
+<h1>Miljø, domæne og hvad det koster i strøm</h1>
+<p class="lead">Al strøm, som IT bruger, bliver til varme. Den varme skal fjernes, og hvor meget ekstra strøm og brændstof det kræver, afhænger af miljøet.</p>
+<div class="lbl">Miljø</div><div class="chips" id="envChips2"></div>
+<div class="two">
+<div class="card">
+<h2 id="calcT">Beregner</h2>
+<div class="lbl">Forudindstilling</div>
+<div class="chips" id="presets"></div>
+<div class="lbl" style="margin-top:8px">IT-last: <b id="itv"></b></div>
+<input type="range" id="it" min="0" max="100" step="1" aria-label="IT-last i kilowatt">
+<div class="stackbar" id="sb"></div>
+<div class="leg" id="sbl" style="font-size:13px"></div>
+<div class="outs" style="margin-top:12px" id="outs"></div>
+<p class="note">Afrundede størrelsesordener til forståelse, ikke dimensionering. Antagelser: 10 % tab i UPS og fordeling, kølefaktor efter miljø, 25 % reserve på generator, ca. 0,3 liter diesel pr. kWh.</p>
+</div>
+<div class="card"><h2 id="envT"></h2><p class="lead" id="envR"></p><ul id="envP"></ul></div>
+</div>
+<h2>Domæner</h2>
+<p>NATO arbejder med fem operative domæner: land, maritim, luft, rum og cyberspace. Det elektromagnetiske spektrum behandles som et operationsmiljø, der går på tværs af dem alle.</p>
+<div class="chips" id="domChips2"></div>
+<div class="card" id="domCard"></div>
+</div>
+</section>
+
+<section class="view" id="v-ord">
+<div class="wrap">
+<h1>Ordbog</h1>
+<p class="lead">De begreber, der bliver brugt, når IT flytter ud på kamppladsen, forklaret i almindelige ord.</p>
+<input type="search" id="q" placeholder="Søg, fx mesh, fog eller DDIL" aria-label="Søg i ordbogen">
+<dl class="gl" id="gl"></dl>
+<p class="note" id="none" hidden>Ingen begreber matcher søgningen.</p>
+<h2>Om appen</h2>
+<p>Uklassificeret og generisk. Indholdet bygger på åbne kilder som NATO's offentlige tekster om Digital Backbone og Federated Mission Networking samt almindelig ingeniørviden om datacentre, strøm og køling. Appen tager ikke udgangspunkt i et bestemt lands systemer. Tal for effekt, båndbredde og forsinkelse er illustrative størrelsesordener.</p>
+</div>
+</section>
+</main>
+<nav id="nav">
+<button data-v="scene">3D-kort</button><button data-v="lag">Lag</button><button data-v="niv">Niveauer</button><button data-v="env">Miljø</button><button data-v="ord">Ordbog</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={};try{st=JSON.parse(localStorage.getItem('c4app')||'{}')}catch(e){}
+const S=Object.assign({grid:'hex',topic:'overblik',th:0,env:'temp',dom:'all',lay:'all',sel:'ddc',it:62,layer:5,names:innerWidth>=700},st);
+const save=()=>{try{localStorage.setItem('c4app',JSON.stringify({env:S.env,dom:S.dom,lay:S.lay,sel:S.sel,it:S.it,layer:S.layer,names:S.names,grid:S.grid}))}catch(e){}};
+
+const ENV=[
+{id:'temp',n:'Tempereret',t:'-10 til 30 °C',d:25,k:4,heat:0,gen:1,land:'#86a86e',pr:'tree',r:'Det "normale" miljø, som meget udstyr er designet til.',p:['Køling: frikøling med udeluft store dele af året.','Regn og mudder: tætte kasser (IP65) og tørre shelters.','Skov og vegetation dæmper radio på høje frekvenser.','Moderat brændstofforbrug.']},
+{id:'arctic',n:'Arktisk',t:'-40 til 10 °C',d:-25,k:7,heat:.08,gen:.95,land:'#e6edf0',pr:'snow',r:'Kulden er problemet, ikke varmen.',p:['Opvarmning frem for køling: batterier mister kapacitet, skærme bliver træge.','Kondens, når udstyr flyttes fra kulde ind i varme: lad det akklimatisere.','Generatorer skal kunne koldstarte; almindelig diesel kan geléere.','Is på antenner, lang mørketid og forstyrrelser i ionosfæren påvirker HF og satellit.','Geostationære satellitter står lavt på himlen langt mod nord, så dækningen er dårlig.']},
+{id:'desert',n:'Ørken',t:'0 til 50 °C',d:48,k:2,heat:0,gen:.85,land:'#d8b67a',pr:'dune',r:'Køling bliver den dominerende strømforbruger.',p:['Ved 45-50 °C går næsten lige så meget strøm til køl som til IT.','Sand og støv: filtre, overtryk i shelters, hyppig rengøring.','Generatorer leverer mindre effekt i varmen og skal nedjusteres.','Stor forskel på dag og nat giver kondens om natten.','Sol på shelters: skygge og reflekterende overflader hjælper.']},
+{id:'jungle',n:'Jungle',t:'22 til 38 °C, høj fugt',d:35,k:2.4,heat:0,gen:.9,land:'#3f7a3c',pr:'tree',r:'Fugt og vegetation er de store fjender.',p:['Affugtning er nødvendig: korrosion og skimmel på printplader.','Kraftig regn dæmper SATCOM i de høje frekvensbånd (rain fade).','Tæt vegetation dæmper radio; antenner skal højt op.','Kølingen arbejder hårdt døgnet rundt.']},
+{id:'urban',n:'By',t:'-5 til 35 °C',d:33,k:3.2,heat:0,gen:.95,land:'#a7a8a2',pr:'bldg',r:'Infrastruktur findes, men kan ikke stoles på.',p:['Bygninger skygger og giver refleksioner (multipath); relæer på tage hjælper.','Lokalt elnet og fiber kan bruges, men er upålidelige og kan være kompromitterede.','Tæt spektrum med mange civile sendere.','Bygninger skjuler udstyr og signatur.']},
+{id:'mtn',n:'Bjerge',t:'-20 til 25 °C, tynd luft',d:15,k:3,heat:.02,gen:.8,land:'#9b9a7e',pr:'mtn',r:'Højden ændrer fysikken.',p:['Tynd luft: luftkøling flytter mindre varme (ca. en fjerdedel mindre ved 3.000 m).','Generatorer mister effekt med højden.','Bjerge giver radioskygge, men toppe er gode relæpositioner.','Store temperatursving og hurtige vejrskift.']},
+{id:'sea',n:'Maritimt',t:'0 til 35 °C, salt',d:30,k:5.5,heat:0,gen:.95,land:'#8fa38a',pr:'none',r:'Skibet er en lukket, bevægelig bygning.',p:['Havvand er et effektivt kølemiddel for skibe.','Saltholdig luft: korrosion, tætnede kabinetter.','Chok, rul og vibration: udstyr skal fastgøres og stødsikres.','Begrænset plads, vægt og strøm om bord.','EMCON: perioder, hvor skibet ikke må sende.']}];
+
+const DOM=[
+{id:'all',n:'Alle'},
+{id:'land',n:'Land',r:'Terræn skygger for radio, enheder flytter ofte, og forbindelserne er tit afbrudte. Radio, mesh og radiorelæ er rygraden ved fronten.',p:[['Typisk transport','Taktisk radio (VHF/UHF), mesh (MANET), radiolinks, SATCOM on-the-move'],['Begrænsning','Terræn, afstand, jamming, mobilitet'],['Krav til edge','BMS skal virke uden forbindelse bagud'],['Hardware','Rystelser, støv, mudder, temperatursving']]},
+{id:'maritime',n:'Maritim',r:'Lange afstande uden infrastruktur. Skibet er sin egen fog-knude med datacenter om bord.',p:[['Typisk transport','SATCOM og HF bagud, taktiske datalinks lokalt'],['Begrænsning','Afhængighed af satellit, EMCON'],['Krav til edge','Kampledelsessystemet skal kunne alt lokalt'],['Hardware','Chok, salt, plads og vægt']]},
+{id:'air',n:'Luft',r:'Højeste fart og korteste beslutningstid. Datalinks deler et fælles luftbillede, og alt kritisk regnes om bord.',p:[['Typisk transport','Taktiske datalinks (fx Link 16), UHF/VHF, SATCOM'],['Begrænsning','Sekunder, ikke minutter; strengt vægt- og strømbudget'],['Krav til edge','Sensorfusion om bord'],['Hardware','G-kræfter, højde, temperatur']]},
+{id:'space',n:'Rum',r:'Rummet leverer kommunikation ud over horisonten, navigation og præcis tid (GNSS) samt overvågning. Uden præcis tid fungerer mange netværk og krypto dårligt.',p:[['GEO','Ca. 36.000 km: stor dækning, ca. 0,5-0,6 s forsinkelse tur-retur'],['LEO','Få hundrede km: lav forsinkelse, kræver mange satellitter'],['Begrænsning','Jamming, delt kapacitet, regn i høje bånd'],['Hardware','Jordstationer, terminaler på køretøjer og skibe']]},
+{id:'cyber',n:'Cyber',r:'Cyberspace går på tværs af alle domæner: hver knude og hvert link er en angrebsflade. På kortet er derfor alt fremhævet.',p:[['Princip','Zero trust: intet er betroet bare fordi det er på "vores" net'],['Data','Data-centric security: beskyttelsen følger data'],['Forsvar','Overvågning (SOC), segmentering, opdateringer'],['Ved fronten','Afbrudte links giver blinde vinkler i overvågningen']]},
+{id:'ems',n:'Spektrum',r:'Det elektromagnetiske spektrum er det medie, alt trådløst bruger. Alt, der sender, kan pejles, forstyrres eller snydes. Fiber er ikke en del af det, og derfor er det dæmpet på kortet.',p:[['Trussel','Pejling, jamming, spoofing af GNSS'],['Modtræk','Lav effekt, retningsantenner, frekvensspring, EMCON'],['Styring','Frekvensplaner og spektrumstyring på tværs af nationer'],['Paradoks','Mere digitalisering betyder flere sendere og større signatur']]}];
+
+const LT={fiber:['Fiber / fast WAN','Høj kapacitet, kun til faste anlæg'],lan:['Lokalt net','Kabel mellem enheder på samme sted'],satcom:['SATCOM','Ud over horisonten via satellit'],los:['Radiolink (LOS)','Retningsradio med sigtelinje, høj kapacitet'],tac:['Taktisk radio','VHF/UHF, lav båndbredde, robust'],mesh:['Mesh (MANET)','Hver enhed videresender for de andre'],tdl:['Taktisk datalink','Fx Link 16 mellem fly, skibe og luftbåren C2']};
+
+const N=[
+{id:'dc',s:'Datacenter',n:'Datacenter (strategisk cloud)',x:-42,y:-13,t:'box',w:9,d:6,h:4,ech:'Strategisk',cfe:'Cloud',dom:['land','cyber','space'],it:1500,
+what:'Fast, hærdet datacenter langt fra kamppladsen. Her ligger alliancens cloud: store databaser, efterretningsarkiver, logistik- og personelsystemer, træning af AI-modeller og backup.',
+hw:'Hundreder af serverracks, central lagring på petabyte-niveau, strøm fra elnet med generatorer og UPS som reserve, industriel køling (chillere eller væskekøling), fysisk skalsikring.',
+sw:'Virtualisering og containerplatforme, fælles tjenester (identitet, mail, samarbejde), dataplatform, analyse- og AI-værktøjer, softwareudvikling (DevSecOps).',
+risk:'Enorm kapacitet, men langt fra brugeren. Når forbindelsen frem svigter, er data herfra utilgængelige. Højværdimål for cyber- og præcisionsangreb.'},
+{id:'soc',s:'Cyberforsvar',n:'Cyberforsvar (SOC)',x:-41,y:5,t:'box',w:5,d:4,h:2.6,ech:'Strategisk',cfe:'Cloud',dom:['cyber'],it:80,
+what:'Overvåger netværk og systemer døgnet rundt, opdager angreb og koordinerer forsvaret i cyberspace.',
+hw:'Sensorer i netværket, logservere, analysearbejdspladser.',sw:'Logindsamling og analyse (SIEM), detektion, hændelseshåndtering, trusselsefterretning.',
+risk:'Ser kun det, der bliver logget og sendt hjem. Svage eller afbrudte links ved fronten giver blinde vinkler.'},
+{id:'shq',s:'Strat. HQ',n:'Strategisk hovedkvarter',x:-31,y:-3,t:'box',w:6,d:5,h:5.5,ech:'Strategisk',cfe:'Cloud',dom:['land','maritime','air','space','cyber'],it:200,
+what:'Politisk-militær planlægning og konsultation mellem allierede. Arbejder i uger og dage, ikke minutter.',
+hw:'Faste serverrum, mange arbejdspladser på flere klassifikationsniveauer, videokonference.',sw:'Planlægningsværktøjer, situationsbillede på strategisk niveau, samarbejde mellem nationer.',
+risk:'Flere klassifikationsdomæner side om side kræver adskilte net eller godkendte løsninger til at flytte data mellem dem (cross-domain).'},
+{id:'ohq',s:'Op. HQ',n:'Operativt hovedkvarter',x:-14,y:-10,t:'box',w:6,d:4,h:2.8,ech:'Operativt',cfe:'Fog',dom:['land','maritime','air','space','cyber'],it:40,
+what:'Leder fælles operationer på tværs af domæner i et operationsområde og omsætter strategi til operationer. Tidshorisont: dage til timer.',
+hw:'Telte eller bygninger med arbejdspladser, lokalt serverrum eller tilknyttet deployerbart datacenter, generatorer.',sw:'Operativ planlægning, fælles operationsbillede, målbehandling, logistik, efterretningsfusion.',
+risk:'Stor elektromagnetisk signatur og mange køretøjer gør det synligt. Det skal kunne flytte og fortsætte arbejdet.'},
+{id:'ddc',s:'Fog-DC',n:'Deployerbart datacenter (fog)',x:-14,y:3,t:'cont',w:2,d:5,h:2.6,ech:'Operativt',cfe:'Fog',dom:['land','cyber'],it:60,
+what:'Cloud-kapacitet i containere, placeret i operationsområdet. Det er fog-laget: tæt nok på til lav forsinkelse og stort nok til tung databehandling.',
+hw:'2-6 ISO-containere eller ruggede racks med servere, lagring og kryptoudstyr, egen køling og strøm (typisk 20-150 kW IT-last).',sw:'Lokale kopier af tjenester og data, der synkroniseres med cloud, når der er forbindelse. Containerplatform til hurtig udrulning af apps.',
+risk:'Køling og brændstof bliver den begrænsende faktor. Transport kræver lastbiler og tid.'},
+{id:'bde',s:'Brigade',n:'Brigadekommandostation',x:3,y:-6,t:'box',w:3.6,d:2.6,h:2,ech:'Taktisk',cfe:'Fog',dom:['land','ems'],it:8,
+what:'Leder kampen i timer og minutter. Samler billedet fra underafdelingerne og fordeler ordrer, ildstøtte og logistik.',
+hw:'Servere i ruggede transportkasser eller shelters (1-4 halvhøje racks), radiosystemer, generatorer. Typisk 3-15 kW IT-last.',sw:'BMS på brigadeniveau, ildstøtteplanlægning, efterretning, logistik. Lokale tjenester, der virker uden forbindelse bagud.',
+risk:'Skal flytte ofte, så opstilling og nedtagning skal tage minutter, ikke timer. Udsendelser afslører positionen.'},
+{id:'bn',s:'Bataljon',n:'Bataljonskommandostation',x:12,y:6,t:'veh',ech:'Taktisk',cfe:'Edge',dom:['land','ems'],it:2,
+what:'Leder kompagnier i kontakt. Tidshorisont: minutter.',
+hw:'Kommandokøretøjer med indbyggede computere, radioer og små ruggede servere (få hundrede watt til få kW).',sw:'BMS: egne enheders positioner, fjendemeldinger, ordrer, kortgrafik, chat og standardmeldinger.',
+risk:'Begrænset båndbredde: der sendes korte meldinger og positioner, ikke video og store filer.'},
+{id:'v1',s:'Køretøj',n:'Kampkøretøj med BMS',x:21,y:-7,t:'veh',ech:'Edge',cfe:'Edge',dom:['land','ems'],it:.3,
+what:'Køretøjet er både sensor, våben og netværksknude. Besætningen ser egne og fjendtlige positioner på en skærm.',
+hw:'Rugged computer og skærm, GNSS, radio, evt. lille edge-server. Strøm fra køretøjets elsystem.',sw:'BMS-klient, navigation, integration med sensorer og våben.',
+risk:'Vibration, støv og temperatursving. Mister ofte forbindelsen og skal kunne arbejde alene (DDIL).'},
+{id:'v2',s:'Køretøj',n:'Kampkøretøj med BMS',x:24,y:3,t:'veh',ech:'Edge',cfe:'Edge',dom:['land','ems'],it:.3,ref:'v1'},
+{id:'sol',s:'Soldat',n:'Soldat med håndholdt enhed',x:26,y:12,t:'sol',ech:'Edge',cfe:'Edge',dom:['land','ems'],it:.02,
+what:'Den yderste kant. Soldaten deler sin position og modtager kortgrafik og meldinger.',
+hw:'Ruggediseret smartphone eller tablet, radio, batterier.',sw:'Let app til situationsbevidsthed, kort og meldinger.',
+risk:'Batteri og vægt (SWaP) bestemmer alt. Enheden kan blive tabt eller erobret.'},
+{id:'uav',s:'Drone',n:'Drone / sensor',x:28,y:-15,z:7,t:'uav',ech:'Edge',cfe:'Edge',dom:['land','air','ems'],it:.05,
+what:'Sensor, der ser over bakken. Video og detektioner skal hurtigt frem til den, der skal handle.',
+hw:'Kamera eller anden sensor og en lille processor, der med edge-AI udvælger det vigtige før afsendelse.',sw:'Billedanalyse om bord, videostreaming, målsporing.',
+risk:'Video kræver meget båndbredde. Jamming kan afbryde datalink og navigation.'},
+{id:'ew',s:'EW',n:'EW- og spektrumstation',x:6,y:17,t:'mast',ech:'Taktisk',cfe:'Edge',dom:['ems','land'],it:3,
+what:'Overvåger og styrer det elektromagnetiske spektrum: finder fjendens sendere, kan forstyrre dem og beskytter egne frekvenser.',
+hw:'Antenner, modtagere og signalprocessorer med høj regnekraft.',sw:'Spektrumanalyse, pejling, frekvensplanlægning.',
+risk:'Alt, der sender, kan findes. Modstanderens EW gør det samme mod os.'},
+{id:'ship',s:'Fregat',n:'Fregat (flydende datacenter)',x:41,y:4,t:'ship',ech:'Taktisk',cfe:'Fog',dom:['maritime','ems'],it:25,
+what:'Et skib er et lukket, mobilt hovedkvarter med eget datacenter, sensorer og våben.',
+hw:'Chok- og vibrationssikrede racks, køling med havvand, eget elværk. Begrænset plads og vægt.',sw:'Maritim C2 og kampledelsessystem (combat management), fusion af sensordata.',
+risk:'Afhængig af satellit bagud. Under EMCON må skibet ikke sende.'},
+{id:'ac',s:'Kampfly',n:'Kampfly',x:35,y:-19,z:15,t:'air',ech:'Edge',cfe:'Edge',dom:['air','ems'],it:.5,
+what:'Den ekstreme edge: høj fart og korte vinduer. Piloten skal have færdigbehandlet information, ikke rådata.',
+hw:'Missionscomputere, sensorer og datalinkterminal med et meget stramt vægt- og strømbudget.',sw:'Missionssystemer, sensorfusion, våbenstyring.',
+risk:'Kan ikke vente på cloud. Alt kritisk skal regnes om bord.'},
+{id:'awacs',s:'Luft-C2',n:'Luftbåren C2 og tidlig varsling',x:8,y:-24,z:19,t:'awacs',ech:'Operativt',cfe:'Fog',dom:['air','ems'],it:15,
+what:'Flyvende radar og ledelsescentral. Ser luftrummet og fordeler opgaver til fly.',
+hw:'Radar, mange operatørkonsoller, servere om bord.',sw:'Luftbillede, jagerkontrol, styring af datalinks.',
+risk:'Højværdimål, der skal holde afstand til fronten.'},
+{id:'sat',s:'Satellit',n:'Satellit',x:-8,y:-27,z:31,t:'sat',ech:'Alle niveauer',cfe:'Cloud',dom:['space','ems'],it:null,
+what:'Rumdomænet leverer kommunikation ud over horisonten, navigation og tid (GNSS) samt overvågning.',
+hw:'Satellitter i GEO, MEO eller LEO plus jordstationer og terminaler.',sw:'Netværksstyring, kryptering, tildeling af båndbredde.',
+risk:'Kan jammes, og kapaciteten er delt. Regn dæmper de høje frekvensbånd.'}];
+N.forEach(o=>{if(o.ref)['what','hw','sw','risk'].forEach(k=>o[k]=N.find(p=>p.id===o.ref)[k])});
+const NI=Object.fromEntries(N.map(o=>[o.id,o]));
+const L=[['dc','shq','fiber'],['dc','soc','fiber'],['soc','shq','fiber'],['shq','ohq','fiber'],['ohq','ddc','lan'],['dc','sat','satcom'],['ohq','sat','satcom'],['sat','bde','satcom'],['sat','ship','satcom'],['ddc','bde','los'],['bde','bn','tac'],['bn','v1','tac'],['bn','v2','tac'],['bn','ew','tac'],['v1','v2','mesh'],['v2','sol','mesh'],['v1','uav','mesh'],['sol','uav','mesh'],['awacs','ac','tdl'],['awacs','ship','tdl'],['ac','ship','tdl'],['awacs','ohq','tdl']];
+
+const LAY=[
+{n:'Strøm og køl',f:'Strøm, køling og shelter',t:'Fundamentet: generatorer, UPS, køling, telte, containere og køretøjer. Uden strøm og køl virker intet ovenover.',m:'Brændstoflogistik, støj og varmesignatur.'},
+{n:'Hardware',f:'Hardware',t:'Fysiske enheder: servere, lagring, routere, radioer, kryptoenheder, skærme og håndholdte enheder.',m:'Ruggediseret efter militære miljøstandarder. Altid et kompromis mellem ydeevne og SWaP.'},
+{n:'Netværk',f:'Netværk og transport',t:'Får bits fra A til B: fiber, radiolinks, taktisk radio, SATCOM og mesh. IP-routing binder det sammen.',m:'Båndbredden svinger fra gigabit til få kilobit, og forbindelser forsvinder.'},
+{n:'Platform',f:'Platform',t:'Gør hardware fleksibel med virtualisering, containere og orkestrering, så de samme apps kan køre i cloud, fog og edge.',m:'Skal kunne køre afkoblet og synkronisere, når forbindelsen kommer igen.'},
+{n:'Kernetjenester',f:'Kernetjenester',t:'Fælles tjenester, som alle bruger: identitet og adgang, katalog, navneopslag, tid, beskedtjenester og sikkerhed.',m:'I et missionsnetværk aftales de på tværs af nationer, fx i FMN-specifikationerne.'},
+{n:'Applikationer',f:'Applikationer',t:'Det, brugerne arbejder i: BMS, C2-systemer, ildstøtte, efterretning, logistik, luft- og sømilitære systemer.',m:'Systemerne skal tale samme sprog: fælles standarder for meldinger, symboler og dataformater.'},
+{n:'Data',f:'Data',t:'Positioner, meldinger, sensordata og planer. Her bygges det fælles operationsbillede.',m:'Data-centric security: beskyttelsen følger data, ikke netværket.'},
+{n:'Beslutning',f:'Bruger og beslutning',t:'Chefen, staben og soldaten. Hele stakken findes for at give hurtigere og bedre beslutninger end modstanderens.',m:'For meget information er lige så farligt som for lidt.'}];
+
+const ECH=[
+{n:'Strategisk',cfe:'Cloud',tid:'Uger til dage',it:'0,5-5 MW',lat:'10-50 ms (fiber)',hw:'Faste datacentre med hundreder af racks',who:'Alliancens og nationernes øverste hovedkvarterer',b:[100,95,95,5]},
+{n:'Operativt',cfe:'Fog',tid:'Dage til timer',it:'20-200 kW',lat:'50-600 ms (fiber, SATCOM)',hw:'Deployerbare datacentre i containere',who:'Fælles operative hovedkvarterer og komponentkommandoer',b:[60,60,70,35]},
+{n:'Taktisk',cfe:'Fog / Edge',tid:'Timer til minutter',it:'1-15 kW',lat:'0,1-2 s (radio, SATCOM)',hw:'Ruggede servere i transportkasser og køretøjer',who:'Brigade, bataljon, skibe',b:[25,25,40,75]},
+{n:'Tactical edge',cfe:'Edge',tid:'Minutter til sekunder',it:'5-500 W',lat:'Varierer, ofte afbrudt',hw:'Køretøjscomputere, håndholdte enheder, sensorer',who:'Køretøj, gruppe, soldat, drone, fly',b:[8,8,15,100]}];
+const BARN=['Regnekraft','Båndbredde','Stabil forbindelse','Mobilitet'];
+
+const PACE=[['Primær','SATCOM og radiolink til fog-datacenter','Mbit/s, fuld adgang til tjenester'],['Alternativ','Taktisk radio med højere kapacitet via relæ','Hundreder af kbit/s, kun vigtige data'],['Nødplan (contingency)','HF-radio over lang afstand','Få kbit/s, korte meldinger'],['Nødsituation (emergency)','Ordonnans, forbindelsesofficer, fastlagte tidspunkter','Papir og mundtlige ordrer']];
+
+const LAD=[['C2','Command and Control: føring og styring. Mennesker, processer og autoritet.'],['C3','+ Communications. I NATO ofte Consultation, Command and Control.'],['C4','+ Computers: IT-systemerne, der understøtter føringen.'],['C4I','+ Intelligence: efterretning integreret i billedet.'],['C4ISR','+ Surveillance and Reconnaissance: sensorer og overvågning.'],['C5ISR','+ Cyber (eller Combat systems): cyberspace som en del af føringen.']];
+
+const GL=[
+['Battle Management System (BMS)','Software på taktisk niveau, der viser egne og fjendtlige enheder på et digitalt kort og deler ordrer, meldinger og grafik.'],
+['C2 / C4 / C4ISR','Føring og styring plus de kommunikations-, computer-, efterretnings- og sensorsystemer, der understøtter den. Se fanen Lag.'],
+['Cloud','Fælles pulje af regnekraft og lagring, man tilgår over netværket. Militært: store, faste datacentre langt bagude.'],
+['Fog','Mellemlaget: mindre datacentre tæt på operationen, der holder lokale kopier af data og tjenester.'],
+['Edge / tactical edge','Regnekraft på selve platformen: køretøjet, skibet, flyet, dronen, soldaten. Her skal det kritiske kunne regnes uden forbindelse.'],
+['Digitalt kontinuum','Tanken om at cloud, fog og edge er ét sammenhængende system, hvor data og tjenester kan flytte derhen, hvor der er brug for dem.'],
+['DDIL','Denied, Disrupted, Intermittent, Limited: forbindelser, der er nægtet, forstyrret, periodiske eller med lav båndbredde. Normaltilstanden ved fronten.'],
+['MANET / mesh','Mobilt ad hoc-netværk, hvor hver radio også er router og videresender data for de andre. Netværket heler sig selv, når en enhed forsvinder.'],
+['SATCOM','Kommunikation via satellit. GEO dækker stort med lang forsinkelse; LEO har lav forsinkelse, men kræver mange satellitter.'],
+['LOS / BLOS','Line of sight (sigtelinje) og beyond line of sight (ud over horisonten, fx via satellit eller HF).'],
+['HF-radio','Kortbølge, der kan nå meget langt via ionosfæren. Lav kapacitet, men uafhængig af satellitter.'],
+['Taktisk datalink (TDL)','Standardiserede radionetværk til hurtig udveksling af spor og mål, fx Link 16 mellem fly, skibe og luftbåren C2.'],
+['Federated Mission Networking (FMN)','NATO-ramme for, hvordan nationer på forhånd aftaler standarder og procedurer, så deres systemer kan kobles i ét missionsnetværk.'],
+['Missionsnetværk','Et netværk, der oprettes til en bestemt operation, hvor nationer og NATO deler information på et aftalt klassifikationsniveau.'],
+['NATO Digital Backbone','Alliancens digitale rygrad, der skal forbinde NATO’s systemer med nationernes på tværs af domæner og niveauer.'],
+['Multi-Domain Operations (MDO)','Operationer, der koordinerer effekter på tværs af land, sø, luft, rum og cyberspace samtidigt. Kræver fælles data.'],
+['Fælles operationsbillede','På engelsk Common Operational Picture (COP): det delte billede af egne, fjendtlige og neutrale enheder.'],
+['Data-centric security','Sikkerhed, der følger data (mærkning, kryptering, adgangsregler) i stedet for kun at beskytte netværkets kant.'],
+['Zero trust','Princippet om at ingen bruger eller enhed er betroet på forhånd; alt skal verificeres hver gang.'],
+['Klassifikationsdomæne','Et netværk godkendt til et bestemt klassifikationsniveau. Forskellige niveauer holdes adskilt.'],
+['Cross-domain solution (CDS)','Godkendt løsning, der kontrolleret flytter data mellem netværk med forskellig klassifikation.'],
+['Virtualisering','Mange "virtuelle" servere kører på samme fysiske server. Giver bedre udnyttelse og hurtigere genetablering.'],
+['Containere og orkestrering','Apps pakket med alt, de skal bruge, så de kører ens overalt. Orkestrering (fx Kubernetes) starter, flytter og genstarter dem automatisk.'],
+['Hyperkonvergeret infrastruktur (HCI)','Server, lagring og netværk samlet i ens moduler. Populært i deployerbare datacentre, fordi det er kompakt og let at udvide.'],
+['Software-defineret netværk (SDN)','Netværk, hvor ruter og regler styres af software centralt, så de hurtigt kan tilpasses.'],
+['Software-defineret radio (SDR)','Radio, hvor bølgeformen er software. Samme hardware kan få nye funktioner med en opdatering.'],
+['Gateway','Oversætter mellem to systemer eller netværk, der ikke taler samme sprog.'],
+['Latens','Forsinkelse: tiden det tager data at nå frem. Vigtig for alt, der skal reagere i realtid.'],
+['Båndbredde','Hvor meget data der kan sendes pr. sekund. Fiber: gigabit. Taktisk radio: ofte kilobit.'],
+['PACE-plan','Primary, Alternate, Contingency, Emergency: fire lag af kommunikationsmidler, så der altid er en reserve.'],
+['SWaP','Size, Weight and Power: størrelse, vægt og strøm. Den afgørende begrænsning for udstyr ved fronten.'],
+['EMCON','Emission control: regler for, hvornår enheder må sende, for at undgå at blive opdaget.'],
+['Elektronisk krigsførelse (EW)','Brug af spektret til at finde, forstyrre eller beskytte mod modstanderens sendere.'],
+['GNSS','Satellitnavigation og præcis tid. Mange netværk og kryptosystemer kræver præcis tid.'],
+['Ruggediseret','Bygget til at tåle stød, vibration, støv, vand og temperatur, testet efter militære miljøstandarder (fx MIL-STD-810).'],
+['EMC / TEMPEST','Krav til, at udstyr ikke forstyrrer andet udstyr (EMC) og ikke udsender aflyttelige signaler (TEMPEST).'],
+['UPS','Nødstrømsforsyning med batterier, der holder udstyr kørende i sekunder til minutter, mens generatoren starter.'],
+['N+1 redundans','Én ekstra enhed ud over behovet, så ét nedbrud ikke stopper systemet.'],
+['End User Device (EUD)','Brugerens enhed: tablet, smartphone eller terminal.'],
+['Sensor-to-shooter','Kæden fra en sensor opdager et mål, til en effektor kan handle. Digital infrastruktur skal gøre den kort.']];
+
+const fmt=v=>v>=1000?(v/1000).toLocaleString('da-DK',{maximumFractionDigits:1})+' MW':v>=10?Math.round(v).toLocaleString('da-DK')+' kW':v>=1?v.toLocaleString('da-DK',{maximumFractionDigits:1})+' kW':Math.round(v*1000)+' W';
+const fuel=v=>v>=10000?Math.round(v/1000).toLocaleString('da-DK')+' m³':Math.round(v).toLocaleString('da-DK')+' L';
+const calc=(it,e)=>{const loss=it*.1,cool=(it+loss)/e.k,heat=it*e.heat,tot=it+loss+cool+heat;return{it,loss,cool,heat,tot,gen:tot/e.gen*1.25,fuel:tot*24*.3,hl:it+loss}};
+const envO=()=>ENV.find(e=>e.id===S.env);
+
+/* chips */
+const chips=(el,arr,key,cb)=>{el.innerHTML=arr.map(a=>`<button class="chip" data-k="${a.id}" aria-pressed="${S[key]===a.id}">${esc(a.n)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S[key]=b.dataset.k;save();cb()}};
+const LAYS=[{id:'all',n:'Alle'},{id:'Cloud',n:'Cloud'},{id:'Fog',n:'Fog'},{id:'Edge',n:'Edge'}];
+const refreshChips=()=>{chips($('#layChips'),LAYS,'lay',all);chips($('#domChips'),DOM,'dom',all);chips($('#envChips'),ENV,'env',all);chips($('#envChips2'),ENV,'env',all);chips($('#domChips2'),DOM.filter(d=>d.id!=='all'),'dom',all)};
+
+/* ===== 3D engine (canvas, perspective) ===== */
+const fig=$('#fig'),cv=$('#cv'),ov=$('#ov'),cx=cv.getContext('2d'),ox=ov.getContext('2d');
+let W=0,H=0,DPR=1,need=true,V=null,SP=null,builtEnv=null;
+const X0=-130,X1=70,Y0=-38,Y1=38,STP=2,NX=(X1-X0)/STP,NY=(Y1-Y0)/STP;
+const CAM={yaw:-1.38,pitch:.78,R:200,T:[-35,0,6],fitR:200,z:1,goal:null};
+const FOV=.82,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LDIR=(()=>{const v=[-.5,-.42,.76],l=Math.hypot(...v);return v.map(a=>a/l)})();
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+let CC={};const col=v=>{if(CC[v])return CC[v];probe.style.color=`var(${v})`;const m=(getComputedStyle(probe).color.match(/[\d.]+/g)||[0,0,0]).map(Number);return CC[v]=m.slice(0,3)};
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const mul=(a,k)=>[Math.min(255,a[0]*k),Math.min(255,a[1]*k),Math.min(255,a[2]*k)];
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const hs=(x,y,s)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(s|0,1442695041);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hs(xi,yi,s),b=hs(xi+1,yi,s),c=hs(xi,yi+1,s),d=hs(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fbm=(x,y,s=1)=>{let t=0,a=.5,f=1;for(let i=0;i<5;i++){t+=a*vn(x*f,y*f,s+i*17);a*=.5;f*=2.03}return t/.97};
+const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const PAL={temp:{lo:'#2a3b2c',mi:'#34422f',hi:'#454a3a',pk:'#5e6357',fo:'#1a2a1d',w1:'#0f3546',w2:'#07202b',veh:'#3f4733',rf:'#4a3a33'},
+arctic:{lo:'#46525a',mi:'#505c64',hi:'#5e6a72',pk:'#7c878d',fo:'#22302a',w1:'#1a3c4c',w2:'#0c2431',veh:'#6e7676',rf:'#4a5258'},
+desert:{lo:'#544833',mi:'#5d4f38',hi:'#66553c',pk:'#735f45',fo:'#433f2c',w1:'#0f3b48',w2:'#06212c',veh:'#6b5e43',rf:'#5c5240'},
+jungle:{lo:'#1f3522',mi:'#243d26',hi:'#30412b',pk:'#474d3d',fo:'#12241a',w1:'#0f3a3a',w2:'#072323',veh:'#333e28',rf:'#45362b'},
+urban:{lo:'#2e3533',mi:'#353c39',hi:'#3e423d',pk:'#575c57',fo:'#1f2b23',w1:'#10313f',w2:'#08202a',veh:'#3f4733',rf:'#3a3e42'},
+mtn:{lo:'#2c3a2d',mi:'#363d32',hi:'#46473f',pk:'#8d9498',fo:'#1b291e',w1:'#0f3546',w2:'#07202b',veh:'#3f4733',rf:'#4a3a33'},
+sea:{lo:'#2a3b2c',mi:'#34422f',hi:'#454a3a',pk:'#5e6357',fo:'#1a2a1d',w1:'#0e3a52',w2:'#061c29',veh:'#3f4733',rf:'#4a3a33'}};
+const MK={con:[78,86,90],roof:[44,50,54],glass:[48,70,88],grey:[100,108,112],white:[158,168,170],dark:[26,30,28],gold:[150,120,62],panel:[32,56,104],hull:[84,94,102],air:[104,112,120]};
+const ZC={Cloud:hex('#4d7fb8'),Fog:hex('#2f9384'),Edge:hex('#8a8d3a')};
+const zoneOf=x=>x<-85?'Cloud':x<-20?'Fog':'Edge';
+const POS={dc:{x:-118,y:-14,mt:'dc',top:4.6},soc:{x:-114,y:16,mt:'soc',top:5},shq:{x:-100,y:0,mt:'shq',top:11},ohq:{x:-56,y:-14,mt:'ohq',top:9},ddc:{x:-50,y:10,mt:'ddc',top:3.4},bde:{x:-8,y:-6,mt:'bde',top:10},bn:{x:12,y:8,mt:'bn',top:8},v1:{x:28,y:-12,mt:'ifv',a:.1,top:2.4},v2:{x:31,y:6,mt:'ifv',a:-.25,top:2.4},sol:{x:37,y:15,mt:'sol',top:1.3},uav:{x:41,y:-20,z:9,mt:'uav',top:.5},ew:{x:2,y:20,mt:'ew',top:11},ship:{x:24,y:32,mt:'ship',a:.15,top:7.6},ac:{x:56,y:-24,z:24,mt:'jet',a:2.5,top:.8},awacs:{x:-22,y:-26,z:30,mt:'awacs',a:.45,top:2.6},sat:{x:-36,y:-30,z:66,mt:'sat',top:1}};
+Object.entries(POS).forEach(([k,v])=>Object.assign(NI[k],v));
+const KM={'dc-shq':'≈ 5–50 km','dc-soc':'samme område','soc-shq':'≈ 5–50 km','shq-ohq':'≈ 1.000–3.000 km','ohq-ddc':'samme lejr','dc-sat':'≈ 36.000 km op','ohq-sat':'≈ 36.000 km op','sat-bde':'≈ 36.000 km ned','sat-ship':'≈ 36.000 km ned','ddc-bde':'≈ 100–300 km via relæer','bde-bn':'≈ 20–50 km','bn-v1':'≈ 5–15 km','bn-v2':'≈ 5–15 km','bn-ew':'≈ 5–20 km','v1-v2':'≈ 1–3 km','v2-sol':'≈ 0,5–2 km','v1-uav':'≈ 2–10 km','sol-uav':'≈ 1–5 km','awacs-ac':'≈ 100–400 km','awacs-ship':'≈ 100–300 km','ac-ship':'≈ 50–300 km','awacs-ohq':'≈ 200–500 km'};
+const CAP={fiber:'Gbit/s, få ms',lan:'Gbit/s',satcom:'Mbit/s, ca. 0,6 s via GEO',los:'10–100+ Mbit/s',tac:'kbit/s til lave Mbit/s',mesh:'ca. 0,1–10 Mbit/s',tdl:'kbit/s, næsten realtid'};
+const LCOL={fiber:'--lFi',lan:'--lLan',satcom:'--lSat',los:'--lLos',tac:'--lTac',mesh:'--lMesh',tdl:'--lTdl'};
+const LDASH={fiber:[],lan:[3,3],satcom:[10,5],los:[],tac:[2,4],mesh:[6,4],tdl:[8,3,2,3]};
+const PK={fiber:[.13,4],lan:[.15,2],satcom:[.055,2],los:[.1,3],tac:[.045,2],mesh:[.08,2],tdl:[.15,3]};
+const DIMS=[[-100,-56,'≈ 1.000–3.000 km'],[-56,-8,'≈ 100–300 km'],[-8,12,'≈ 20–50 km'],[12,44,'≈ 5–15 km']];
+const RADIO={ohq:18,ddc:12,bde:16,bn:12,v1:7,v2:7,sol:4,ew:20,ship:22,uav:9};
+const ROADS=[[[-128,-4],[-118,-8],[-100,4],[-90,3]],[[-64,1],[-56,-8],[-40,-2],[-22,2],[-8,-1],[12,6],[28,1],[42,2],[68,0]],[[-50,10],[-44,13],[-30,14],[-12,18],[2,18]],[[-8,0],[-4,-14],[2,-30],[4,-38]]];
+const RIVER=[[-28,-38],[-30,-28],[-25,-18],[-29,-8],[-24,2],[-20,10],[-16,22]];
+
+const landM=(x,y,e)=>{const cxh=-76+(fbm(.2,y*.04,9)-.5)*12;const ch=(Math.abs(x-cxh)-7-(fbm(y*.09,2,4)-.5)*7)/4;const cst=(e.id==='sea'?10:20)+(fbm(x*.05,5,7)-.5)*14;let m=Math.min(ch,(cst-y)/4,1);
+for(const n of N){if(n.z)continue;const d=Math.hypot(x-n.x,y-n.y);if(n.mt==='ship')m=Math.min(m,(d-8)/4);else m=Math.max(m,(11-d)/4)}return Math.min(m,1)};
+const ampOf=(x,e)=>(x<-85?3:x<-20?6.5:11)*({mtn:2.3,arctic:1.2,urban:.6,desert:.7}[e.id]||1);
+const rawH=(x,y,e)=>{const m=landM(x,y,e);if(m<=0)return{h:0,m};const a=ampOf(x,e);let h=fbm(x*.04,y*.04,1)*a+Math.max(0,fbm(x*.02+3,y*.02,5)-.52)*a*2.4;if(e.id==='desert')h+=(Math.sin(x*.55+fbm(x*.05,y*.05,6)*6)+1)*.5;return{h:h*sst(0,1,m)+.06,m}};
+let TH,TM,TQ,LP,FRONT,MODELS,CONT=[],HEXL=[];
+const mkCont=()=>{const out=[],n1=NX+1;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*n1+i;if(TM[k]<=0&&TM[k+1]<=0&&TM[k+n1]<=0)continue;const v=[TH[k],TH[k+1],TH[k+n1+1],TH[k+n1]],mn=Math.min(...v),mx=Math.max(...v),x=X0+i*STP,y=Y0+j*STP,C=[[x,y],[x+STP,y],[x+STP,y+STP],[x,y+STP]];for(let Lv=Math.max(1.5,Math.ceil(mn/1.5)*1.5);Lv<mx;Lv+=1.5){const q=[];for(let e=0;e<4;e++){const a=v[e],b=v[(e+1)%4];if((a<Lv)!==(b<Lv)){const t=(Lv-a)/(b-a),p=C[e],r=C[(e+1)%4];q.push([p[0]+(r[0]-p[0])*t,p[1]+(r[1]-p[1])*t])}}for(let s=0;s+1<q.length;s+=2)out.push([q[s][0],q[s][1],q[s+1][0],q[s+1][1],Lv+.08,Math.round(Lv/1.5)%4===0?1:0])}}return out};
+const mkHex=()=>{const r=6,w=r*1.5,hh=r*Math.sqrt(3),out=[];for(let q=0;X0+q*w<=X1+r;q++)for(let k=-1;Y0+k*hh<=Y1+hh;k++){const cx0=X0+q*w,cy0=Y0+k*hh+(q%2?hh/2:0),V=[];for(let m=0;m<6;m++){const a=m*Math.PI/3;V.push([cx0+r*Math.cos(a),cy0+r*Math.sin(a)])}const P=[];for(let m=0;m<6;m++){const a=V[m],b=V[(m+1)%6];for(let s=0;s<3;s++)P.push([a[0]+(b[0]-a[0])*s/3,a[1]+(b[1]-a[1])*s/3])}P.push(V[0]);if(P.every(p=>p[0]<X0||p[0]>X1||p[1]<Y0||p[1]>Y1))continue;out.push(P.map(p=>{const x=Math.max(X0,Math.min(X1,p[0])),y=Math.max(Y0,Math.min(Y1,p[1]));return[x,y,Math.max(0,hAt(x,y))+.15]}))}return out};
+const hAt=(x,y)=>{const fx=(x-X0)/STP,fy=(y-Y0)/STP,i=Math.max(0,Math.min(NX-1,Math.floor(fx))),j=Math.max(0,Math.min(NY-1,Math.floor(fy))),u=Math.min(1,Math.max(0,fx-i)),v=Math.min(1,Math.max(0,fy-j)),k=j*(NX+1)+i,a=TH[k],b=TH[k+1],c=TH[k+NX+1],d=TH[k+NX+2];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const mAt=(x,y)=>{const i=Math.max(0,Math.min(NX,Math.round((x-X0)/STP))),j=Math.max(0,Math.min(NY,Math.round((y-Y0)/STP)));return TM[j*(NX+1)+i]};
+
+/* model builder */
+const mkB=()=>{const F=[],T={x:0,y:0,z:0,a:0,s:1};const tp=(x,y,z)=>{const c=Math.cos(T.a),s=Math.sin(T.a);x*=T.s;y*=T.s;z*=T.s;return[T.x+x*c-y*s,T.y+x*s+y*c,T.z+z]};
+const face=(p,c)=>F.push({p:p.map(q=>tp(...q)),c});
+const B=(x,y,z,w,d,h,c)=>{const a=x-w/2,b=x+w/2,e=y-d/2,f=y+d/2,g=z+h;face([[a,e,g],[b,e,g],[b,f,g],[a,f,g]],c);face([[a,e,z],[b,e,z],[b,e,g],[a,e,g]],c);face([[b,e,z],[b,f,z],[b,f,g],[b,e,g]],c);face([[b,f,z],[a,f,z],[a,f,g],[b,f,g]],c);face([[a,f,z],[a,e,z],[a,e,g],[a,f,g]],c)};
+const RF=(x,y,z,w,d,h,c)=>{const a=x-w/2,b=x+w/2,e=y-d/2,f=y+d/2,g=z+h;face([[a,e,z],[b,e,z],[b,y,g],[a,y,g]],c);face([[b,f,z],[a,f,z],[a,y,g],[b,y,g]],c);face([[a,e,z],[a,f,z],[a,y,g]],c);face([[b,e,z],[b,f,z],[b,y,g]],c)};
+const ring=(x,y,r,n,o=0)=>{const P=[];for(let i=0;i<n;i++){const t=i/n*6.2832+o;P.push([x+Math.cos(t)*r,y+Math.sin(t)*r])}return P};
+const CY=(x,y,z,r,h,c,n=8)=>{const P=ring(x,y,r,n);for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];face([[p[0],p[1],z],[q[0],q[1],z],[q[0],q[1],z+h],[p[0],p[1],z+h]],c)}face(P.map(p=>[p[0],p[1],z+h]),c)};
+const CO=(x,y,z,r,h,c,n=6)=>{const P=ring(x,y,r,n,.3);for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];face([[p[0],p[1],z],[q[0],q[1],z],[x,y,z+h]],c)}};
+const DI=(x,y,z,r,c,tl=.8,n=10)=>{const P=[];for(let i=0;i<n;i++){const t=i/n*6.2832,u=Math.cos(t)*r,v=Math.sin(t)*r;P.push([x+u*Math.cos(tl),y+v,z+r+u*Math.sin(tl)])}face(P,c)};
+const EX=(pts,z,h,c)=>{face(pts.map(p=>[p[0],p[1],z+h]),c);for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];face([[p[0],p[1],z],[q[0],q[1],z],[q[0],q[1],z+h],[p[0],p[1],z+h]],c)}};
+return{F,T,B,RF,CY,CO,DI,EX,face}};
+
+const buildModels=e=>{const P=PAL[e.id],veh=hex(P.veh),K=MK;
+const tent=mix(veh,[150,150,135],.15),net=mix(veh,[20,30,18],.35),cont=mix(veh,[0,0,0],.1),cont2=mix(veh,[120,115,95],.2);
+const truck=(M,x,y)=>{M.B(x,y,0,5,2,.5,K.dark);M.B(x-.9,y,.5,3.2,2.2,2.2,veh);M.B(x+1.7,y,.5,1.5,2,1.6,veh);M.B(x+2.2,y,1.4,.5,1.8,.55,K.glass)};
+const tracked=(M,x,y)=>{M.B(x,y-1,0,4.6,.7,.8,K.dark);M.B(x,y+1,0,4.6,.7,.8,K.dark);M.B(x,y,.5,4.4,2.2,1.3,veh);M.B(x-.8,y,1.8,1.4,1.4,.7,veh)};
+const mast=(M,x,y,h)=>{M.CY(x,y,0,.14,h,K.grey,6);M.B(x,y,h,.4,1.6,.3,K.grey);M.B(x,y,h-1.5,1.2,.3,.4,K.grey)};
+const MB={
+dc:M=>{M.B(0,0,0,14,9,3.2,K.con);M.B(0,0,3.2,14.4,9.4,.3,K.roof);for(let i=0;i<6;i++){M.B(-5+i*2,-2.2,3.5,1.3,1.3,.8,K.grey);M.B(-5+i*2,2.2,3.5,1.3,1.3,.8,K.grey)}for(let i=0;i<3;i++)M.B(-4+i*3.2,7.2,0,2.6,1.8,1.7,veh);M.CY(9.6,5.6,0,.35,1.8,K.grey);M.DI(9.6,5.6,1.6,1.8,K.white);M.B(-9.2,-1,0,3,6,2,K.con)},
+soc:M=>{M.B(0,0,0,8,5,3,K.con);M.B(0,0,3,8.3,5.3,.25,K.roof);M.CY(2.6,1.2,3.25,.12,6,K.grey,6);M.CY(-2,-1,3.25,1,.9,K.white,10)},
+shq:M=>{M.B(0,0,0,6,6,10,K.glass);for(let i=1;i<5;i++)M.B(0,0,i*2,6.15,6.15,.15,K.con);M.B(0,0,10,6.2,6.2,.4,K.roof);M.B(7,0,0,8,5,3.6,K.con);M.B(7,0,3.6,8.2,5.2,.25,K.roof);M.B(-6.5,2,0,5,5,2.6,K.con);M.CY(0,0,10.4,.1,4,K.grey,6)},
+ohq:M=>{[[-4,-3],[1,-3],[-4,1.5],[1,1.5]].forEach(p=>{M.B(p[0],p[1],0,4,2.6,.9,tent);M.RF(p[0],p[1],.9,4,2.6,1.1,tent)});truck(M,6.5,-3);truck(M,6.5,1.5);mast(M,-7.5,0,9);M.B(-1.5,5.2,0,2.4,1.6,1.4,veh)},
+ddc:M=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){M.B(-3.3+i*6.6,-1.5+j*3,0,6,2.4,2.6,j?cont2:cont);for(let r=0;r<5;r++)M.B(-5.6+i*6.6+r*1.15,-1.5+j*3+(j?1.21:-1.21),.2,.12,.04,2.2,K.dark);M.B(-3.3+i*6.6,-1.5+j*3,2.6,1.6,1.6,.7,K.grey)}M.B(0,4.6,0,3,2,1.8,veh);M.CY(-7.5,3,0,.3,1.4,K.grey);M.DI(-7.5,3,1.2,1.5,K.white)},
+bde:M=>{truck(M,-3,-2.5);truck(M,3,-2.5);truck(M,0,2.6);M.RF(-3,-2.5,0,6.5,4.5,3,net);mast(M,7,3,10)},
+bn:M=>{tracked(M,-3,-1.6);tracked(M,3,1.6);mast(M,0,-3,8)},
+ifv:M=>{M.B(0,-1,0,4.8,.7,.8,K.dark);M.B(0,1,0,4.8,.7,.8,K.dark);M.B(0,0,.5,4.4,2.3,1,veh);M.EX([[2.2,-1.15],[3,-.6],[3,.6],[2.2,1.15]],.5,.8,veh);M.B(-.3,0,1.5,2.1,1.7,.75,veh);M.B(2.2,0,1.85,2.8,.22,.22,K.dark)},
+sol:M=>{M.T.s=1.3;[[-1,0],[.3,.9],[1,-.7]].forEach(p=>{M.CY(p[0],p[1],0,.24,.95,veh,6);M.CY(p[0],p[1],.95,.17,.3,mix(veh,[0,0,0],.3),6)})},
+uav:M=>{M.T.s=1.3;M.B(0,0,0,.9,.9,.35,K.dark);M.B(0,0,.12,2.8,.16,.12,K.dark);M.B(0,0,.12,.16,2.8,.12,K.dark);[[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].forEach(p=>M.CY(p[0],p[1],.26,.6,.03,[200,205,210],10))},
+ew:M=>{truck(M,0,0);M.CY(-2,0,2.7,.12,8,K.grey,6);M.B(-2,0,9.6,.25,1.5,1.2,K.white);M.B(-2,0,7.6,.25,1,.6,K.white);M.DI(2,0,2.7,1,K.white)},
+ship:M=>{M.EX([[-8,-1.5],[5,-1.5],[8.6,0],[5,1.5],[-8,1.5]],-.5,1.7,K.hull);M.B(-5,0,1.2,3.2,2.8,1.8,K.hull);M.B(-.6,0,1.2,5,2.6,2.2,K.hull);M.B(1.6,0,3.4,1.8,2.2,1.1,K.hull);M.B(2.52,0,3.8,.06,2,.35,K.dark);M.CY(0,0,3.4,.18,4,K.grey,6);M.B(0,0,7.2,.35,1.8,.45,K.white);M.B(5.4,0,1.2,1,1,.6,K.hull);M.B(6.5,0,1.5,1.6,.15,.15,K.dark);M.CY(-2.8,0,3.4,.6,.5,K.white,8)},
+jet:M=>{M.T.s=1.1;M.EX([[-3.4,-.4],[2.4,-.4],[4,0],[2.4,.4],[-3.4,.4]],0,.55,K.air);M.EX([[1.2,.4],[-2.8,.4],[-3,3.4],[-2.4,3.4]],.18,.12,K.air);M.EX([[1.2,-.4],[-2.4,-3.4],[-3,-3.4],[-2.8,-.4]],.18,.12,K.air);M.face([[-2.2,.25,.55],[-3.4,.25,.55],[-3.6,.25,2],[-3.1,.25,2]],K.air);M.face([[-2.2,-.25,.55],[-3.4,-.25,.55],[-3.6,-.25,2],[-3.1,-.25,2]],K.air);M.B(1.8,0,.55,1.2,.4,.3,K.glass)},
+awacs:M=>{M.T.s=1;M.EX([[-6.5,-.65],[5.4,-.65],[6.6,0],[5.4,.65],[-6.5,.65]],0,1.2,K.white);M.EX([[1,.6],[-1.4,.6],[-2.4,6.5],[-1.6,6.5]],.3,.15,K.white);M.EX([[1,-.6],[-1.6,-6.5],[-2.4,-6.5],[-1.4,-.6]],.3,.15,K.white);M.EX([[-5.2,-.4],[-6.4,-.4],[-6.8,-2.4],[-6.2,-2.4]],.8,.1,K.white);M.EX([[-5.2,.4],[-6.2,2.4],[-6.8,2.4],[-6.4,.4]],.8,.1,K.white);M.face([[-5.4,0,1.2],[-6.5,0,1.2],[-6.9,0,3],[-6.3,0,3]],K.white);M.B(-2,0,1.2,.4,.25,.7,K.white);M.CY(-2,0,1.9,2.1,.4,K.dark,12)},
+sat:M=>{M.T.s=1.7;M.B(0,0,0,1.6,1.6,1.9,K.gold);M.B(0,3.6,.75,1.3,4.6,.08,K.panel);M.B(0,-3.6,.75,1.3,4.6,.08,K.panel);M.B(0,1.1,.85,.15,.7,.12,K.grey);M.B(0,-1.1,.85,.15,.7,.12,K.grey);M.DI(1.2,0,-.2,.9,K.white,-.6)}};
+const out=[];
+N.forEach(n=>{n.bz=n.mt==='sat'?n.z:n.z?hAt(n.x,n.y)+n.z:n.mt==='ship'?0:hAt(n.x,n.y);const M=mkB();Object.assign(M.T,{x:n.x,y:n.y,z:n.bz,a:n.a||0,s:1});MB[n.mt](M);n.sc=M.T.s;n.tz=n.bz+n.top*n.sc;out.push({id:n.id,F:M.F})});
+/* props */
+seed=7+e.id.length;const near=(x,y,r)=>N.some(n=>!n.z&&Math.hypot(n.x-x,n.y-y)<r);
+const TOWN=[[-58,-26],[8,-25],[-110,-26],[-36,16],[-120,22]],town=e.id==='urban'?32:9;
+TOWN.forEach(([tx,ty])=>{const M=mkB();for(let i=0;i<town*3&&M.F.length<town*9;i++){const x=tx+(rnd()-.5)*(e.id==='urban'?16:9),y=ty+(rnd()-.5)*(e.id==='urban'?12:7);if(mAt(x,y)<.4||near(x,y,7))continue;const w=1.4+rnd()*1.6,d=1.4+rnd()*1.4,h=e.id==='urban'?1.4+rnd()**2*7:1+rnd()*1.4,z=hAt(x,y);const c=mix(K.con,[60,58,52],rnd()*.6);M.B(x,y,z,w,d,h,c);if(e.id!=='urban'&&e.id!=='desert')M.RF(x,y,z+h,w,d,.8,hex(P.rf))}out.push({id:null,F:M.F})});
+if(e.id!=='desert'){const M=mkB(),cnt={jungle:170,arctic:60,urban:40,mtn:80}[e.id]||110;let k=0,tries=0;while(k<cnt&&tries<4000){tries++;const x=X0+4+rnd()*(X1-X0-8),y=Y0+2+rnd()*(Y1-Y0-4);if(mAt(x,y)<.5||near(x,y,8)||fbm(x*.08+40,y*.08,11)<.53)continue;const z=hAt(x,y);if(z>ampOf(x,e)*1.25)continue;const s=.7+rnd()*.7,c=mix(hex(P.fo),[0,0,0],rnd()*.25);if(e.id==='jungle')M.CO(x,y,z,1.5*s,2.6*s,c,7);else{M.CO(x,y,z,1*s,3.4*s,c,6);if(e.id==='arctic')M.CO(x,y,z+2.2*s,.45*s,1.3*s,[236,240,240],6)}k++}out.push({id:null,F:M.F})}
+else{const M=mkB();for(let k=0;k<30;k++){const x=X0+rnd()*(X1-X0),y=Y0+rnd()*(Y1-Y0);if(mAt(x,y)<.5||near(x,y,8))continue;M.CO(x,y,hAt(x,y)-.1,.8+rnd(),.7+rnd()*.8,[160,128,92],5)}out.push({id:null,F:M.F})}
+out.forEach(m=>m.F.forEach(f=>{let nx=0,ny=0,nz=0,cx2=0,cy2=0,cz2=0;const p=f.p;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);cx2+=a[0];cy2+=a[1];cz2+=a[2]}const l=Math.hypot(nx,ny,nz)||1;f.n=[nx/l,ny/l,nz/l];f.m=[cx2/p.length,cy2/p.length,cz2/p.length]}));
+return out};
+
+const buildWorld=()=>{const e=envO(),P=PAL[e.id],lo=hex(P.lo),mi=hex(P.mi),hi=hex(P.hi),pk=hex(P.pk),fo=hex(P.fo),w1=hex(P.w1),w2=hex(P.w2),sand=hex(e.id==='arctic'?'#5f6a70':'#57503d');
+const NV=(NX+1)*(NY+1);TH=new Float32Array(NV);TM=new Float32Array(NV);
+const pads=N.filter(n=>!n.z&&n.mt!=='ship').map(n=>({x:n.x,y:n.y,h:rawH(n.x,n.y,e).h}));
+for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const x=X0+i*STP,y=Y0+j*STP,r=rawH(x,y,e);let h=r.h;if(r.m>0)for(const p of pads){const d=Math.hypot(x-p.x,y-p.y);if(d<11)h=p.h+(h-p.h)*sst(5,11,d)}const k=j*(NX+1)+i;TH[k]=h;TM[k]=r.m}
+TQ=new Array(NX*NY);
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*(NX+1)+i,a=TH[k],b=TH[k+1],c=TH[k+NX+1],d=TH[k+NX+2],m=(TM[k]+TM[k+1]+TM[k+NX+1]+TM[k+NX+2])/4,x=X0+(i+.5)*STP,y=Y0+(j+.5)*STP;let C;
+if(m<=0&&a+b+c+d<.3){C=mix(w1,w2,Math.min(1,-m/2.5));if(e.id==='arctic'&&fbm(x*.1,y*.1,21)>.64)C=mix(C,[230,238,242],.55)}
+else{const dx=((b+d)-(a+c))/(2*STP),dy=((c+d)-(a+b))/(2*STP),l=Math.hypot(dx,dy,1),nn=[-dx/l,-dy/l,1/l],dt=Math.max(0,nn[0]*LDIR[0]+nn[1]*LDIR[1]+nn[2]*LDIR[2]);const t=Math.min(1,((a+b+c+d)/4)/(ampOf(x,e)*1.5));
+C=t<.4?mix(lo,mi,t/.4):t<.75?mix(mi,hi,(t-.4)/.35):mix(hi,pk,(t-.75)/.25);
+if(e.id!=='desert'&&t<.7&&fbm(x*.08+40,y*.08,11)>.53)C=mix(C,fo,.7);
+if(m<.45)C=mix(C,sand,.55*(1-m/.45));
+
+if(x>47)C=mix(C,[150,40,36],.16);
+C=mul(C,.4+.95*dt)}
+TQ[j*NX+i]=C}
+CONT=mkCont();HEXL=mkHex();FRONT=[];for(let y=Y0;y<=Y1;y+=1.5){const x=45+(fbm(y*.06,8,2)-.5)*8;if(mAt(x,y)<=0)break;FRONT.push([x,y,hAt(x,y)+.4])}
+MODELS=buildModels(e);
+LP=L.map(l=>{const a=NI[l[0]],b=NI[l[1]],t=l[2],g=t==='fiber'||t==='lan';const A=[a.x,a.y,g?a.bz+.3:a.tz],Bq=[b.x,b.y,g?b.bz+.3:b.tz],len=Math.hypot(Bq[0]-A[0],Bq[1]-A[1]),n=g?Math.max(8,Math.ceil(len/1.5)):24,P2=[];
+for(let i=0;i<=n;i++){const u=i/n;let x=A[0]+(Bq[0]-A[0])*u,y=A[1]+(Bq[1]-A[1])*u,z=A[2]+(Bq[2]-A[2])*u;if(g)z=Math.max(hAt(x,y),0)+.35;else if(t==='los'||t==='tac'||t==='mesh')z+=Math.sin(Math.PI*u)*(len*.12+1.5);P2.push([x,y,z])}return P2});
+builtEnv=e.id;need=true};
+
+/* camera */
+const setCam=()=>{const cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch),cy=Math.cos(CAM.yaw),sy=Math.sin(CAM.yaw),T=CAM.T;const E=[T[0]+CAM.R*cp*sy,T[1]+CAM.R*cp*cy,T[2]+CAM.R*sp],f=[-cp*sy,-cp*cy,-sp];let r=[-f[1],f[0],0];const rl=Math.hypot(r[0],r[1])||1;r=[r[0]/rl,r[1]/rl,0];const u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]];V={E,f,r,u,F:(H/2)/Math.tan(FOV/2)}};
+const prj=(x,y,z)=>{const dx=x-V.E[0],dy=y-V.E[1],dz=z-V.E[2],zc=dx*V.f[0]+dy*V.f[1]+dz*V.f[2];if(zc<2)return null;return[W/2+(dx*V.r[0]+dy*V.r[1])*V.F/zc,H/2-(dx*V.u[0]+dy*V.u[1]+dz*V.u[2])*V.F/zc,zc]};
+const fitCam=()=>{const T=CAM.T;let pts,T0;const tp=S.topic!=='overblik'&&TS&&TS.tp&&TS.tp.id===S.topic?TS.tp:null;if(tp){const[x0,x1,y0,y1,zt]=tp.b;T0=[(x0+x1)/2,(y0+y1)/2,zt*.2];pts=[[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0],[x0,y0,-2.5],[x1,y0,-2.5],[x1,y1,-2.5],[x0,y1,-2.5],[(x0+x1)/2,(y0+y1)/2,zt]]}else{T0=[-35,0,6];pts=[[X0,Y0,0],[X1,Y0,0],[X1,Y1,0],[X0,Y1,0],[-36,-30,70],[X0,Y0,10],[X1,Y1,10]]}CAM.T=T0;let R=200;for(let it=0;it<14;it++){CAM.R=R;setCam();let q=0;for(const p of pts){const s=prj(...p);if(!s){q=2;break}q=Math.max(q,Math.abs(s[0]-W/2)/(W/2-10),s[1]>H/2?(s[1]-H/2)/(H/2-62):(H/2-s[1])/(H/2-(isTopic()?78:56)))}R*=Math.pow(q,.9)}CAM.fitR=R;CAM.fitT=T0;CAM.T=T;return R};
+const defYaw=()=>W/H>1.15?-.5:-1.38;
+const portrait=()=>W/H<.85;
+const camHome=full=>{const tp=isTopic()?TOPI[S.topic]:null;let yaw,pitch,z=1,tx=null;if(tp){yaw=tp.yaw-(portrait()?1.2:0);pitch=tp.pitch}else if(portrait()){yaw=-1.35;pitch=.85;if(!full){z=.62;tx=-15}}else{yaw=-.5;pitch=.78}CAM.yaw=yaw;CAM.pitch=pitch;fitCam();const T=CAM.fitT.slice();if(tx!==null)T[0]=tx;return{T,R:CAM.fitR*z,yaw}};
+const resize=()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;DPR=Math.min(2,devicePixelRatio||1);if(w===W&&h===H&&cv.width===Math.round(w*DPR))return;W=w;H=h;[cv,ov].forEach(c=>{c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)});const z=CAM.R/CAM.fitR;fitCam();if(CAM.first===undefined){CAM.first=1;const hm=camHome();CAM.T=hm.T;CAM.R=hm.R}else CAM.R=CAM.fitR*z;need=true};
+
+/* base render: sky, terrain, map grid, roads, models */
+const drawBase=()=>{if(!W||!TH)return;setCam();const c=cx;c.setTransform(DPR,0,0,DPR,0,0);
+const s1=col('--sky1'),s2=col('--sky2'),haze=mix(s1,s2,.55),acc=col('--acc');
+const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(mix(s1,[90,130,170],.18)));g.addColorStop(.55,rgb(s1));g.addColorStop(1,rgb(s2));c.fillStyle=g;c.fillRect(0,0,W,H);
+const NV=(NX+1)*(NY+1);if(!SP||SP.length!==NV*3)SP=new Float32Array(NV*3);
+for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i,p=prj(X0+i*STP,Y0+j*STP,TH[k]);if(p){SP[k*3]=p[0];SP[k*3+1]=p[1];SP[k*3+2]=p[2]}else SP[k*3+2]=-1}
+const Q=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,d=a+NX+1,e=d+1;if(SP[a*3+2]<0||SP[b*3+2]<0||SP[d*3+2]<0||SP[e*3+2]<0)continue;const xs=[SP[a*3],SP[b*3],SP[d*3],SP[e*3]],ys=[SP[a*3+1],SP[b*3+1],SP[d*3+1],SP[e*3+1]];if(Math.max(...xs)<0||Math.min(...xs)>W||Math.max(...ys)<0||Math.min(...ys)>H)continue;Q.push([(SP[a*3+2]+SP[e*3+2])*.5,j*NX+i,a,b,e,d])}
+drawGround(c,[X0,X1,Y0,Y1],-4,haze);
+{const sk=[];for(let i=0;i<NX;i++){sk.push([i,0,i+1,0],[i,NY,i+1,NY])}for(let j=0;j<NY;j++){sk.push([0,j,0,j+1],[NX,j,NX,j+1])}c.lineWidth=.8;for(const[i,j,i2,j2]of sk){const xa=X0+i*STP,ya=Y0+j*STP,xb=X0+i2*STP,yb=Y0+j2*STP,ka=j*(NX+1)+i,kb=j2*(NX+1)+i2,P4=[prj(xa,ya,TH[ka]),prj(xb,yb,TH[kb]),prj(xb,yb,-4),prj(xa,ya,-4)];if(P4.some(q=>!q))continue;const wat=TM[ka]<=0&&TH[ka]<.3;c.fillStyle=c.strokeStyle=wat?'#04141c':'#141a16';c.beginPath();c.moveTo(P4[0][0],P4[0][1]);for(let k=1;k<4;k++)c.lineTo(P4[k][0],P4[k][1]);c.closePath();c.fill();c.stroke()}}
+Q.sort((p,q)=>q[0]-p[0]);const fN=CAM.R*.55,fF=CAM.R*2.6;c.lineWidth=.8;c.lineJoin='round';
+for(const q of Q){let C=TQ[q[1]];if(S.lay!=='all'){const x=X0+((q[1]%NX)+.5)*STP;C=zoneOf(x)===S.lay?mix(C,ZC[S.lay],.22):mix(C,haze,.25)}C=mix(C,haze,Math.min(.62,Math.max(0,(q[0]-fN)/fF)));c.fillStyle=c.strokeStyle=rgb(C);c.beginPath();c.moveTo(SP[q[2]*3],SP[q[2]*3+1]);c.lineTo(SP[q[3]*3],SP[q[3]*3+1]);c.lineTo(SP[q[4]*3],SP[q[4]*3+1]);c.lineTo(SP[q[5]*3],SP[q[5]*3+1]);c.closePath();c.fill();c.stroke()}
+const gpath=(P,lift=.15)=>{c.beginPath();let on=false;for(const p of P){const s=prj(p[0],p[1],Math.max(0,hAt(p[0],p[1]))+lift);if(!s){on=false;continue}if(on)c.lineTo(s[0],s[1]);else{c.moveTo(s[0],s[1]);on=true}}};
+const dense=(P,st=1.5)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/st));for(let k=0;k<n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}o.push(P[P.length-1]);return o};
+/* contours and grid */
+const cs=mj=>{c.beginPath();for(const s of CONT){if(s[5]!==mj)continue;const a=prj(s[0],s[1],s[4]),b=prj(s[2],s[3],s[4]);if(!a||!b)continue;c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}};
+c.lineWidth=.8;c.strokeStyle='rgba(120,190,170,.13)';cs(0);c.stroke();c.lineWidth=1.1;c.strokeStyle='rgba(140,210,190,.28)';cs(1);c.stroke();
+if(S.grid==='hex'){c.strokeStyle='rgba(43,183,204,.22)';c.lineWidth=1;c.beginPath();for(const P of HEXL){let on=false;for(const p of P){const s=prj(p[0],p[1],p[2]);if(!s){on=false;continue}if(on)c.lineTo(s[0],s[1]);else{c.moveTo(s[0],s[1]);on=true}}}c.stroke()}
+else if(S.grid==='kvadrat'){c.strokeStyle='rgba(43,183,204,.22)';c.lineWidth=1;for(let x=-120;x<=X1;x+=10){gpath(dense([[x,Y0],[x,Y1]],3),.12);c.stroke()}for(let y=-30;y<=30;y+=10){gpath(dense([[X0,y],[X1,y]],3),.12);c.stroke()}}
+/* river and roads */
+c.lineCap='round';c.strokeStyle='rgba(40,120,150,.9)';c.lineWidth=2.2;gpath(dense(RIVER),.08);c.stroke();
+ROADS.forEach(r=>{const P=dense(r).filter(p=>mAt(p[0],p[1])>0);c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=3.2;gpath(P);c.stroke();c.strokeStyle='rgba(214,186,120,.55)';c.lineWidth=1.2;gpath(P,.2);c.stroke()});
+/* shadows of aircraft */
+N.filter(n=>n.z).forEach(n=>{if(n.mt==='sat')return;const P=[];for(let i=0;i<14;i++){const t=i/14*6.2832;P.push([n.x+Math.cos(t)*3.2,n.y+Math.sin(t)*1.6])}c.fillStyle='rgba(0,0,0,.16)';gpath(P,.1);c.closePath();c.fill()});
+/* models */
+const FA=[];const E=V.E;
+for(const m of MODELS){const nd=m.id?NI[m.id]:null,dim=nd&&!active(nd),sel=m.id===S.sel;
+for(const f of m.F){const sp=[];let ok=true;for(const p of f.p){const s=prj(p[0],p[1],p[2]);if(!s){ok=false;break}sp.push(s)}if(!ok)continue;let n=f.n;const vd=(E[0]-f.m[0])*n[0]+(E[1]-f.m[1])*n[1]+(E[2]-f.m[2])*n[2];if(vd<0)n=[-n[0],-n[1],-n[2]];const dt=Math.max(0,n[0]*LDIR[0]+n[1]*LDIR[1]+n[2]*LDIR[2]);let C=mul(f.c,.38+.9*dt+.06*Math.max(0,n[2]));if(sel)C=mix(C,acc,.4);const dz=Math.hypot(E[0]-f.m[0],E[1]-f.m[1],E[2]-f.m[2]);C=mix(C,haze,Math.min(.55,Math.max(0,(dz-fN)/fF)));FA.push([dz,sp,C,dim?.25:1,sel])}}
+FA.sort((a,b)=>b[0]-a[0]);c.lineWidth=.6;
+for(const f of FA){c.globalAlpha=f[3];c.fillStyle=rgb(f[2]);c.strokeStyle=f[4]?'rgba(232,176,64,.9)':'rgba(150,205,214,.2)';c.beginPath();c.moveTo(f[1][0][0],f[1][0][1]);for(let i=1;i<f[1].length;i++)c.lineTo(f[1][i][0],f[1][i][1]);c.closePath();c.fill();c.stroke()}c.globalAlpha=1;
+N.forEach(n=>{n.sp=prj(n.x,n.y,(n.bz+n.tz)/2)})};
+
+/* overlay: zones, front, distances, domains, links, packets, labels */
+const active=o=>{if(S.lay!=='all'&&o.cfe!==S.lay)return false;if(S.dom==='all'||S.dom==='cyber')return true;return o.dom.includes(S.dom)};
+const lactive=l=>{const a=NI[l[0]],b=NI[l[1]];if(!active(a)||!active(b))return false;if(S.dom==='ems'&&(l[2]==='fiber'||l[2]==='lan'))return false;return true};
+const drawOv=ts=>{if(!W||!LP)return;const c=ox;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);const t=RM?.35:ts;
+const bg=col('--bg'),ink=col('--ink'),acc=col('--acc'),blue=col('--blue');c.lineCap='round';c.lineJoin='round';
+const path=P=>{c.beginPath();let on=false;for(const p of P){const s=prj(p[0],p[1],p[2]);if(!s){on=false;continue}if(on)c.lineTo(s[0],s[1]);else{c.moveTo(s[0],s[1]);on=true}}};
+const LB=[];let lpr=5;const lab=(p,txt,C,f='600 13px',pr=lpr)=>LB.push([pr,p,txt,C,f]);
+const gcirc=(x,y,r,n=28)=>{const P=[];for(let i=0;i<=n;i++){const a=i/n*6.2832,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;P.push([px,py,Math.max(0,hAt(px,py))+.3])}return P};
+/* zone borders */
+c.setLineDash([6,6]);c.lineWidth=1.6;[-85,-20].forEach(x=>{const P=[];for(let y=Y0;y<=Y1;y+=2)P.push([x,y,Math.max(0,hAt(x,y))+.4]);c.strokeStyle=rgb(blue,.8);path(P);c.stroke()});c.setLineDash([]);
+[[-108,'Cloud · strategisk'],[-52,'Fog · operativt'],[14,'Edge · taktisk']].forEach(([x,txt])=>lab([x,-33,Math.max(0,hAt(x,-33))+3],txt,blue,'700 14px',3));
+/* front line */
+c.lineWidth=7;c.strokeStyle='rgba(220,40,40,.18)';path(FRONT);c.stroke();c.setLineDash([10,6]);c.lineWidth=2.2;c.strokeStyle='rgba(214,38,38,.95)';path(FRONT);c.stroke();c.setLineDash([]);
+if(FRONT.length)lab([FRONT[2][0]+1,FRONT[2][1],FRONT[2][2]+3],'Frontlinje',[214,38,38],'700 13px',2);
+/* distance dimensions */
+c.lineWidth=1.3;DIMS.forEach(([a,b,txt])=>{const y=-42,z=.4;c.strokeStyle=rgb(ink,.6);path([[a,y,z],[b,y,z]]);c.stroke();path([[a,y-1.6,z],[a,y+1.6,z]]);c.stroke();path([[b,y-1.6,z],[b,y+1.6,z]]);c.stroke();lab([(a+b)/2,y,z+2.2],txt,ink,'600 13px',6)});
+/* domain overlays */
+if(S.dom==='ems'){let i=0;for(const[id,r]of Object.entries(RADIO)){const n=NI[id];if(!active(n))continue;const gx=n.x,gy=n.y,col2=[255,128,64];c.fillStyle=rgb(col2,.08);path(gcirc(gx,gy,r));c.fill();const ph=((t*.45+i*.17)%1);c.strokeStyle=rgb(col2,.7*(1-ph));c.lineWidth=2;path(gcirc(gx,gy,r*ph));c.stroke();c.strokeStyle=rgb(col2,.45);c.lineWidth=1;path(gcirc(gx,gy,r));c.stroke();i++}}
+if(S.dom==='cyber'){const tc=col('--tdl');N.forEach((n,i)=>{const ph=(t*.6+i*.13)%1;c.strokeStyle=rgb(tc,.8*(1-ph));c.lineWidth=2;path(gcirc(n.x,n.y,2+ph*5,18));c.stroke()})}
+/* air drop lines */
+c.setLineDash([2,4]);c.lineWidth=1;N.filter(n=>n.z&&n.mt!=='sat').forEach(n=>{c.strokeStyle=rgb(ink,active(n)?.35:.1);path([[n.x,n.y,Math.max(0,hAt(n.x,n.y))],[n.x,n.y,n.bz]]);c.stroke()});c.setLineDash([]);
+/* links */
+L.forEach((l,li)=>{const P=LP[li],on=lactive(l),hi=l[0]===S.sel||l[1]===S.sel,C=col(LCOL[l[2]]);if(!on){c.lineWidth=1;c.strokeStyle=rgb(C,.08);path(P);c.stroke();return}
+c.setLineDash([]);c.globalCompositeOperation='lighter';c.lineWidth=hi?10:6;c.strokeStyle=rgb(C,hi?.24:.14);path(P);c.stroke();c.globalCompositeOperation='source-over';
+c.setLineDash(LDASH[l[2]]);c.lineDashOffset=-t*6;c.lineWidth=hi?2.8:1.7;c.strokeStyle=rgb(C,.95);path(P);c.stroke();c.setLineDash([]);
+const SPp=P.map(p=>prj(p[0],p[1],p[2])),[sp,cnt]=PK[l[2]],hot=mix(C,[255,255,255],.35);
+for(let k=0;k<cnt;k++){let u=(t*sp+k/cnt)%1;if(k%2)u=1-u;const fi=u*(SPp.length-1),i0=Math.floor(fi),i1=Math.min(SPp.length-1,i0+1),a=SPp[i0],b=SPp[i1];if(!a||!b)continue;const x=a[0]+(b[0]-a[0])*(fi-i0),y=a[1]+(b[1]-a[1])*(fi-i0);c.globalCompositeOperation='lighter';c.fillStyle=rgb(C,.35);c.beginPath();c.arc(x,y,hi?6:4.5,0,6.2832);c.fill();c.globalCompositeOperation='source-over';c.fillStyle=rgb(hot);c.beginPath();c.arc(x,y,hi?2.6:2,0,6.2832);c.fill()}
+if(hi){const m=P[Math.floor(P.length/2)];lab([m[0],m[1],m[2]+1.5],(LT[l[2]][0])+' · '+(KM[l[0]+'-'+l[1]]||''),C,'600 13px',1)}});
+/* selection ring */
+const sn=NI[S.sel];if(sn){const ph=(t*.8)%1,gx=sn.x,gy=sn.y;c.strokeStyle=rgb(acc,.9);c.lineWidth=2.4;path(gcirc(gx,gy,6));c.stroke();c.strokeStyle=rgb(acc,.6*(1-ph));c.lineWidth=2;path(gcirc(gx,gy,6+ph*8));c.stroke()}
+/* tactical symbols */
+const SYMR=[];N.forEach(n=>{n.sym=null});const ord=N.slice().sort((p,q)=>(q.id===S.sel)-(p.id===S.sel));
+for(const n of ord){const on=active(n),tp=prj(n.x,n.y,n.tz);if(!tp)continue;const sd=SYM[n.id],sel=n.id===S.sel,w=38,hg=24;let x=tp[0],y=tp[1]-30,k=0;const hit=()=>SYMR.some(r=>x-w/2-3<r[2]&&x+w/2+3>r[0]&&y-hg/2-13<r[3]&&y+hg/2+3>r[1]);while(k<2&&hit()){y-=15;k++}if(y<22||y>H-8||x<-30||x>W+30)continue;if(!sel&&hit()){c.globalAlpha=on?.9:.25;c.fillStyle=rgb(blue);c.beginPath();c.arc(tp[0],tp[1]-3,3.5,0,6.2832);c.fill();c.globalAlpha=1;if(on)n.sym=[tp[0],tp[1]-3];continue}
+const fr=sel?acc:blue;c.globalAlpha=on?1:.22;c.strokeStyle=rgb(fr,.55);c.lineWidth=1;c.beginPath();c.moveTo(tp[0],tp[1]);c.lineTo(x,y+hg/2);c.stroke();
+symShape(c,sd[0],x,y,w,hg);c.fillStyle='rgba(7,18,23,.92)';c.fill();c.lineWidth=sel?2.2:1.5;c.strokeStyle=rgb(fr);c.stroke();if(sd[0]==='inst'){c.fillStyle=rgb(fr);c.fillRect(x-6,y-hg/2-4,12,4)}
+c.textAlign='center';c.textBaseline='middle';c.font='700 13px "Barlow Condensed",sans-serif';c.fillStyle=rgb(sel?acc:ink);c.fillText(sd[1],x,y+(sd[0]==='air'||sd[0]==='space'?3:1));if(sd[2]){c.font='700 12px "Barlow Condensed",sans-serif';c.fillStyle=rgb(fr);c.fillText(sd[2],x,y-hg/2-(sd[0]==='inst'?10:7))}c.textBaseline='alphabetic';c.globalAlpha=1;
+if(on){n.sym=[x,y];if(S.names||sel)LB.push([sel?0:4,null,n.s,sel?acc:ink,sel?'700 14px':'600 13px',[x,y+hg/2+17]])}SYMR.push([x-w/2,y-hg/2-14,x+w/2,y+hg/2])}
+LB.sort((a,b)=>a[0]-b[0]);const placed=SYMR.slice();c.textAlign='center';for(const[pr,p,txt,C,f,sc]of LB){const s=sc||prj(p[0],p[1],p[2]);if(!s||s[0]<-40||s[0]>W+40||s[1]<14||s[1]>H-6)continue;c.font=f+' Barlow,system-ui,sans-serif';const w=c.measureText(txt).width+8,r=[s[0]-w/2,s[1]-15,s[0]+w/2,s[1]+4];if(pr>0&&placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;placed.push(r);c.lineWidth=4;c.strokeStyle=rgb(bg,.92);c.strokeText(txt,s[0],s[1]);c.fillStyle=rgb(C);c.fillText(txt,s[0],s[1])}};
+const drawScene=()=>{need=true};
+const drawGround=(c,b,zg,haze)=>{const[x0,x1,y0,y1]=b,ext=380,cell=24,Q=[],g0=[19,27,25];for(let x=x0-ext;x<x1+ext;x+=cell)for(let y=y0-ext;y<y1+ext;y+=cell){const p=[prj(x,y,zg),prj(x+cell,y,zg),prj(x+cell,y+cell,zg),prj(x,y+cell,zg)];if(p.some(q=>!q))continue;const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);if(Math.max(...xs)<0||Math.min(...xs)>W||Math.max(...ys)<0||Math.min(...ys)>H)continue;Q.push([(p[0][2]+p[2][2])/2,p])}
+Q.sort((a,b2)=>b2[0]-a[0]);c.lineWidth=.8;for(const[d,p]of Q){const f=Math.min(1,Math.max(0,(d-CAM.R*.5)/(CAM.R*3)));c.fillStyle=c.strokeStyle=rgb(mix(g0,haze,f));c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let k=1;k<4;k++)c.lineTo(p[k][0],p[k][1]);c.closePath();c.fill();c.stroke()}
+c.strokeStyle='rgba(43,183,204,.08)';c.lineWidth=1;const ln=(ax,ay,bx,by)=>{c.beginPath();let on=false;const n=Math.ceil(Math.hypot(bx-ax,by-ay)/cell);for(let i=0;i<=n;i++){const s=prj(ax+(bx-ax)*i/n,ay+(by-ay)*i/n,zg+.05);if(!s){on=false;continue}if(on)c.lineTo(s[0],s[1]);else{c.moveTo(s[0],s[1]);on=true}}c.stroke()};
+for(let x=x0-ext;x<=x1+ext;x+=cell)ln(x,y0-ext,x,y1+ext);for(let y=y0-ext;y<=y1+ext;y+=cell)ln(x0-ext,y,x1+ext,y)};
+const SYM={dc:['inst','DC',''],soc:['inst','SOC',''],shq:['land','HQ','XXXX'],ohq:['land','JHQ','XXX'],ddc:['inst','DDC',''],bde:['land','BDE','X'],bn:['land','BN','II'],v1:['land','IFV',''],v2:['land','IFV',''],sol:['land','INF','•••'],uav:['air','UAS',''],ew:['land','EW','I'],ship:['sea','FFG',''],ac:['air','FTR',''],awacs:['air','AEW',''],sat:['space','SAT','']};
+const symShape=(c,k,x,y,w,h)=>{c.beginPath();if(k==='sea')c.arc(x,y,h/2+2,0,6.2832);else if(k==='air'||k==='space'){c.moveTo(x-w/2,y+h/2);c.lineTo(x-w/2,y+2);c.bezierCurveTo(x-w/2,y-h*.8,x+w/2,y-h*.8,x+w/2,y+2);c.lineTo(x+w/2,y+h/2);if(k==='space'){c.moveTo(x-w/2+5,y-h*.25);c.lineTo(x+w/2-5,y-h*.25)}c.closePath()}else c.rect(x-w/2,y-h/2,w,h)};
+
+/* ===== topic scenes ===== */
+let TS=null,TB=null;
+const capEl=$('#cap'),TQI=$('#tq'),TL=$('#tl');
+const prepF=F=>F.forEach(f=>{let nx=0,ny=0,nz=0,a1=0,a2=0,a3=0;const p=f.p;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);a1+=a[0];a2+=a[1];a3+=a[2]}const l=Math.hypot(nx,ny,nz)||1;f.n=[nx/l,ny/l,nz/l];f.m=[a1/p.length,a2/p.length,a3/p.length]});
+const tH0=(x,y)=>(fbm(x*.06+11,y*.06,3)-.5)*1.6;
+const tH=(x,y)=>{const tp=TS&&TS.tp;if(!tp)return 0;if(tp.w&&tp.w(x,y))return 0;return Math.max(.05,(tp.h?tp.h(x,y):tH0(x,y))+1.2)};
+const kit=(e,g)=>{const P=PAL[e.id],veh=hex(P.veh),K=MK;const z=g;
+return{K,veh,z,
+truck:(M,x,y)=>{const b=z(x,y);M.B(x,y,b,5,2,.5,K.dark);M.B(x-.9,y,b+.5,3.2,2.2,2.2,veh);M.B(x+1.7,y,b+.5,1.5,2,1.6,veh);M.B(x+2.2,y,b+1.4,.5,1.8,.55,K.glass)},
+ifv:(M,x,y)=>{const b=z(x,y);M.B(x,y-1,b,4.8,.7,.8,K.dark);M.B(x,y+1,b,4.8,.7,.8,K.dark);M.B(x,y,b+.5,4.4,2.3,1,veh);M.B(x-.3,y,b+1.5,2.1,1.7,.75,veh);M.B(x+2.2,y,b+1.85,2.8,.22,.22,K.dark)},
+mast:(M,x,y,h)=>{const b=z(x,y);M.CY(x,y,b,.14,h,K.grey,6);M.B(x,y,b+h,.4,1.6,.3,K.grey);M.B(x,y,b+h-1.4,1.2,.3,.4,K.grey)},
+cont:(M,x,y,c)=>{const b=z(x,y);M.B(x,y,b,6,2.4,2.6,c||mix(veh,[0,0,0],.08));M.B(x,y,b+2.6,1.6,1.6,.7,K.grey)},
+bld:(M,x,y,w,d,h,c)=>{const b=z(x,y);M.B(x,y,b,w,d,h,c||K.con);M.B(x,y,b+h,w+.3,d+.3,.25,K.roof)},
+dish:(M,x,y,r=1.4)=>{const b=z(x,y);M.CY(x,y,b,.3,1.4,K.grey);M.DI(x,y,b+1.2,r,K.white)},
+srv:(M,x,y,h=3.2)=>{const b=z(x,y);M.B(x,y,b,1.4,1.2,h,[60,66,74]);for(let i=0;i<Math.floor(h/.6);i++)M.B(x+.71,y,b+.35+i*.55,.04,.9,.22,[110,200,140])},
+sat:(M,x,y,zz,s=1)=>{M.B(x,y,zz,1.6*s,1.6*s,1.9*s,K.gold);M.B(x,y+3.6*s,zz+.75*s,1.3*s,4.6*s,.08*s,K.panel);M.B(x,y-3.6*s,zz+.75*s,1.3*s,4.6*s,.08*s,K.panel)},
+ship:(M,x,y)=>{M.EX([[x-8,y-1.5],[x+5,y-1.5],[x+8.6,y],[x+5,y+1.5],[x-8,y+1.5]],-.5,1.7,K.hull);M.B(x-.6,y,1.2,5,2.6,2.2,K.hull);M.CY(x,y,3.4,.18,4,K.grey,6);M.B(x-4.5,y,1.2,3,2.6,1.6,K.hull)},
+gen:(M,x,y)=>{const b=z(x,y);M.B(x,y,b,3.4,1.8,1.9,veh);M.CY(x+1,y,b+1.9,.15,.8,K.dark,6)},
+cool:(M,x,y)=>{const b=z(x,y);M.B(x,y,b,2.2,2.2,1.6,K.grey);M.CY(x,y,b+1.6,.8,.1,K.dark,10)},
+drone:(M,x,y,zz)=>{M.B(x,y,zz,.9,.9,.35,K.dark);M.B(x,y,zz+.12,2.8,.16,.12,K.dark);M.B(x,y,zz+.12,.16,2.8,.12,K.dark);[[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].forEach(p=>M.CY(x+p[0],y+p[1],zz+.26,.6,.03,[200,205,210],10))},
+person:(M,x,y,c)=>{const b=z(x,y);M.CY(x,y,b,.3,1.1,c||veh,6);M.CY(x,y,b+1.1,.2,.35,mix(c||veh,[0,0,0],.3),6)}}};
+const bfs=(n,adj,s,d,dead)=>{const nb=Array.from({length:n},()=>[]);adj.forEach(([a,b])=>{if(a!==dead&&b!==dead){nb[a].push(b);nb[b].push(a)}});const pr=Array(n).fill(-1),q=[s],seen=new Set([s]);while(q.length){const u=q.shift();if(u===d)break;for(const v of nb[u])if(!seen.has(v)){seen.add(v);pr[v]=u;q.push(v)}}if(!seen.has(d))return[];const r=[d];while(r[0]!==s)r.unshift(pr[r[0]]);return r};
+const MESHN=[[-28,0],[-14,11],[-14,-11],[-4,0],[2,14],[2,-14],[16,4],[28,-1],[16,-9]];
+const MESHA=[];MESHN.forEach((a,i)=>MESHN.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1])<18)MESHA.push([i,j])}));
+const MESHR0=bfs(MESHN.length,MESHA,0,7,-1),MESHD=MESHR0[Math.floor(MESHR0.length/2)];
+const NC=[[77,127,184],[47,147,132],[150,110,190]],NP=[[-22,-10],[22,-10],[0,15]];
+const ZTN=[0,1,2,3,4,5].map(i=>{const a=i/6*6.2832+.4;return[Math.cos(a)*14,Math.sin(a)*12]});
+const VB=[[-10,0],[-10,1],[0,0],[0,1],[10,0],[10,1]],VC=[[214,120,60],[80,150,210],[120,180,90],[200,90,140],[230,180,60],[110,110,200]];
+
+const TOPS=[
+{id:'overblik',n:'Overblik: hele kamppladsen',d:'Fra datacenter til soldat på ét kort',k:'oversigt kort cloud fog edge c2 c4 bms niveauer'},
+{id:'mesh',n:'Mesh-netværk (MANET)',d:'Radioer der sender videre for hinanden og heler sig selv',k:'manet mesh ad hoc radio netværk selvhelende hop routing',b:[-34,34,-22,22,6],yaw:-.45,pitch:.85,h:(x,y)=>(fbm(x*.07,y*.07,4)-.45)*3.2,
+build:(A,G)=>{MESHN.forEach((p,i)=>A(M=>G.ifv(M,p[0],p[1]),'n'+i))},
+dyn:(D,t)=>{const ph=t%14,dead=ph>5&&ph<11?MESHD:-1;MESHN.forEach((p,i)=>{D.m['n'+i].a=i===dead?.3:1});
+for(const[i,j]of MESHA){const A=D.gp(...MESHN[i],2.4),B=D.gp(...MESHN[j],2.4);D.link(A,B,'mesh',i!==dead&&j!==dead?{arc:2,pk:[.2,1]}:{arc:2,off:true})}
+const r=bfs(MESHN.length,MESHA,0,7,dead);for(let k=0;k<r.length-1;k++)D.link(D.gp(...MESHN[r[k]],2.4),D.gp(...MESHN[r[k+1]],2.4),'mesh',{arc:2,col:D.acc,hi:true,dir:1,pk:[.55,2]});
+D.lab(D.gp(...MESHN[0],5.5),'Afsender',D.ink,1);D.lab(D.gp(...MESHN[7],5.5),'Modtager',D.ink,1);
+if(dead>=0){D.ring(...MESHN[dead],4,D.red);D.lab(D.gp(...MESHN[dead],5.5),'Ude af drift',D.red,0)}
+D.cap(ph<5?'En melding hopper fra køretøj til køretøj, indtil den når modtageren.':ph<11?'Et køretøj falder ud. Nettet finder selv en ny vej, uden at nogen griber ind.':'Køretøjet er tilbage og indgår automatisk i nettet igen.')},
+tx:{what:'I et mesh-netværk er hver radio både sender, modtager og router. Data hopper fra enhed til enhed, indtil de når frem. Falder en enhed ud, finder nettet selv en ny vej.',why:'Mesh giver rækkevidde og robusthed uden fast infrastruktur, og derfor er det rygraden ved fronten. Men alle hop deler den samme kapacitet: jo flere enheder og hop, desto lavere hastighed og længere forsinkelse.',ask:['Hvor mange enheder og hop skal nettet kunne bære, før ydelsen falder for meget?','Prioriteres vigtige meldinger, når nettet er overbelastet?','Kan radioerne tale direkte med allieredes radioer, eller kræver det gateways?','Hvordan håndteres frekvenser og kryptonøgler, når enheder kommer og går?'],trade:['Robusthed mod båndbredde: mange hop deler den samme kapacitet.','Flere enheder giver bedre dækning, men også mere styringstrafik.','Høj sendeeffekt giver rækkevidde, men større elektromagnetisk signatur.'],pit:['At regne med radioens maksimale datahastighed. I praksis deles den og falder for hvert hop.','At lægge video og store filer på et net, der er bygget til korte meldinger.']}},
+{id:'cfe',n:'Cloud, fog og edge',d:'Hvor data behandles, og hvorfor det er fordelt',k:'cloud fog edge kontinuum datacenter regnekraft niveauer nato digital backbone',b:[-40,40,-18,18,24],yaw:-.3,pitch:.8,
+build:(A,G)=>{A(M=>{G.bld(M,-30,0,12,9,4);for(let i=0;i<4;i++)M.B(-34+i*2.6,-2,G.z(-30,0)+4.25,1.4,1.4,.8,G.K.grey);G.dish(M,-22,6)});A(M=>{G.cont(M,-3.3,-1.5);G.cont(M,3.3,-1.5);G.cont(M,0,1.6);G.dish(M,6,4);G.gen(M,-5,4.5)});A(M=>{G.ifv(M,24,-6);G.ifv(M,30,4);G.person(M,25,10);G.person(M,26.5,11)});A(M=>G.drone(M,34,-11,G.z(34,-11)+9));A(M=>G.sat(M,-14,-12,24,1.2))},
+dyn:(D,t)=>{const st=Math.floor((t%12)/4),Z=[[28,0,10,ZC.Edge],[0,0,9,ZC.Fog],[-30,0,10,ZC.Cloud]][st];D.ring(Z[0],Z[1],Z[2],Z[3],{fill:.12});
+D.link(D.gp(34,-11,9),D.gp(24,-6,2.4),'mesh',{pk:[.7,7],dir:1,hi:st===0,lab:st===0?'Rå video':null});
+D.link(D.gp(24,-6,2.4),D.gp(0,-1.5,3.4),'los',{pk:[.25,2],dir:1,hi:st===1,lab:st===1?'Kun detektioner':null});D.link(D.gp(30,4,2.4),D.gp(0,1.6,3.4),'los',{pk:[.25,2],hi:st===1});
+D.link(D.gp(0,0,3.4),[-14,-12,25],'satcom',{pk:[.18,2],hi:st===2});D.link([-14,-12,25],D.gp(-22,6,2.6),'satcom',{pk:[.18,2],hi:st===2,lab:st===2?'Samlet billede':null});
+D.lab(D.gp(-30,0,9),'Cloud',ZC.Cloud,0,'700 15px');D.lab(D.gp(0,0,8),'Fog',ZC.Fog,0,'700 15px');D.lab(D.gp(28,0,8),'Edge',ZC.Edge,0,'700 15px');
+D.cap(['Edge: køretøj og drone behandler rådata selv. Kun det vigtige sendes videre.','Fog: det udsendte datacenter samler billedet for området og virker, selv om cloud er væk.','Cloud: det faste datacenter lagrer, analyserer og deler på tværs af hele operationen.'][st])},
+tx:{what:'Cloud er store, faste datacentre langt bagude. Fog er mindre datacentre i operationsområdet. Edge er regnekraften ombord på køretøjer, skibe, fly og droner. Sammen udgør de et digitalt kontinuum.',why:'Hvor data behandles, afgør hvad der virker, når forbindelsen svigter, og hvad der skal købes, transporteres, strømforsynes og vedligeholdes ude i felten.',ask:['Hvilke tjenester skal virke, hvis forbindelsen til cloud forsvinder i timer eller dage?','Hvor meget regnekraft skal ud i køretøjerne, og hvad koster det i strøm, vægt og pris?','Hvem ejer og driver fog-laget i felten?','Hvordan synkroniseres data, når forbindelsen kommer igen?'],trade:['Central cloud: stor kapacitet og billig drift, men afhængig af forbindelse.','Edge: hurtig og robust, men dyr, tung og svær at opdatere.','Fog: et kompromis, der kræver logistik, strøm og specialister i felten.'],pit:['At bygge alt til kontorforhold og håbe, at det virker i felten.','At glemme, at software og data ude ved edge også skal opdateres og beskyttes.']}},
+{id:'ddil',n:'DDIL: når forbindelsen svigter',d:'Afbrudt, forstyrret, periodisk eller begrænset forbindelse',k:'ddil afbrudt forbindelse offline afkoblet synkronisering kø robusthed',b:[-30,30,-14,14,8],yaw:-.35,pitch:.75,
+build:(A,G)=>{A(M=>{G.cont(M,-20,-1.4);G.cont(M,-20,1.4);G.mast(M,-14,3,7)});A(M=>{G.ifv(M,18,0);G.mast(M,15,3,5)})},
+dyn:(D,t)=>{const ph=t%16,A=D.gp(-14,3,7.2),B=D.gp(15,3,5.2),mid=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2+4];
+if(ph<4){D.link(A,B,'los',{arc:4,pk:[.35,4]});D.cap('Fuld forbindelse: data synkroniseres løbende mellem enhed og fog-datacenter.')}
+else if(ph<7){D.link(A,B,'los',{arc:4,pk:[.12,1],a:.35+.5*Math.abs(Math.sin(t*7))});D.cap('Forringet: lav båndbredde. Kun de vigtigste meldinger kommer igennem.')}
+else if(ph<12){D.link(A,B,'los',{arc:4,off:true,col:D.red,offA:.7});D.x(mid);D.lab(D.gp(18,0,7),'Lokal kø: '+Math.floor((ph-7)*3)+' meldinger',D.amber,0);D.cap('Afbrudt: køretøjet arbejder videre lokalt og gemmer meldinger i kø.')}
+else{D.link(A,B,'los',{arc:4,pk:[.9,10],hi:true});D.lab(D.gp(18,0,7),'Synkroniserer',D.green,0);D.cap('Forbindelsen er tilbage: køen sendes efter prioritet, og billedet opdateres.')}
+D.lab(D.gp(-20,0,9.5),'Fog-datacenter',D.ink,2);D.lab(D.gp(18,0,4),'Enhed ved fronten',D.ink,3)},
+tx:{what:'DDIL står for Denied, Disrupted, Intermittent, Limited: forbindelsen er nægtet, forstyrret, periodisk eller har lav båndbredde. Ved fronten er det normaltilstanden, ikke undtagelsen.',why:'Systemer, der kun virker med god forbindelse, svigter netop, når de er mest nødvendige. Kravet om afkoblet drift skal stilles fra starten, fordi det er dyrt at bygge ind bagefter.',ask:['Hvad skal brugeren kunne, når forbindelsen er helt væk?','Hvilke data har forrang, når forbindelsen kommer tilbage?','Er systemet testet under realistiske DDIL-forhold og ikke kun i laboratoriet?','Hvordan ser brugeren, at data er forældede?'],trade:['Lokale kopier giver robusthed, men kræver lagerplads og synkronisering.','Mere data ude ved edge betyder også mere at beskytte.'],pit:['At teste på kontornettet og konkludere, at systemet virker i felten.','At antage, at forbindelsen kommer hurtigt igen.']}},
+{id:'satcom',n:'SATCOM: GEO og LEO',d:'Kommunikation ud over horisonten via satellit',k:'satcom satellit geo leo forsinkelse latens rum terminal kapacitet',b:[-36,36,-18,18,58],yaw:-.25,pitch:.55,w:(x,y)=>y>8+(fbm(x*.08,2,6)-.5)*6,
+build:(A,G)=>{A(M=>{G.bld(M,-26,-6,6,5,3);G.dish(M,-21,-10,1.6)});A(M=>{G.ifv(M,6,-4);M.DI(6,-4,G.z(6,-4)+2.2,.6,G.K.white)});A(M=>G.ship(M,20,14));A(M=>G.sat(M,-4,-12,54,1.6));for(let i=0;i<3;i++)A(M=>G.sat(M,0,-2,20,.8),'l'+i)},
+dyn:(D,t)=>{const ph=t%14,geo=ph<7,TT=[D.gp(-21,-10,2.8),D.gp(6,-4,3.2),[20,14,6]],LX=[0,1,2].map(i=>-44+((t*5+i*30)%90));LX.forEach((x,i)=>{D.m['l'+i].o=[x,0,0]});
+if(geo){TT.forEach((p,i)=>D.link(p,[-4,-12,55],'satcom',{pk:[.1,2],lab:i===1?'GEO: ca. 0,6 s tur-retur':null}));D.cap('GEO: én satellit højt oppe dækker et stort område, men signalet rejser langt. Mærkbar forsinkelse. Højderne er ikke målfaste.')}
+else{TT.forEach((p,i)=>{let b=-1,bd=26;LX.forEach((x,j)=>{const d=Math.abs(x-p[0]);if(d<bd){bd=d;b=j}});if(b>=0)D.link(p,[LX[b],-2,21],'satcom',{pk:[.6,3],hi:true,lab:i===1?'LEO: ca. 0,03–0,05 s':null})});D.cap('LEO: mange satellitter tæt på jorden giver lav forsinkelse, men terminalen skifter hele tiden satellit.')}
+D.lab([-4,-12,60],'GEO',D.ink,2);D.lab(D.gp(-26,-6,6),'Hovedkvarter',D.ink,4);D.lab([20,14,9],'Skib',D.ink,4)},
+tx:{what:'Satellitkommunikation (SATCOM) giver forbindelse ud over horisonten. GEO-satellitter står fast ca. 36.000 km oppe og dækker store områder. LEO-satellitter kredser få hundrede km oppe og skal bruges i store konstellationer.',why:'SATCOM forbinder ofte fronten med fog og cloud. Kapacitet, forsinkelse og afhængighed af leverandører påvirker direkte, hvad der kan lade sig gøre ude i enhederne.',ask:['Hvor meget kapacitet er sikret i en krise: egen, allieret eller kommerciel?','Hvad sker der, hvis satellitforbindelsen forstyrres eller bliver overbelastet?','Kan terminalerne bruges i bevægelse, og hvad er deres størrelse, vægt og strømforbrug?','Hvem kontrollerer prioriteringen af kapaciteten?'],trade:['GEO: få satellitter dækker meget, men giver lang forsinkelse og kræver større antenner.','LEO: lav forsinkelse, men mange satellitter og ofte afhængighed af én leverandør.','Kommerciel kapacitet: hurtig og billig, men mindre kontrol.'],pit:['At planlægge efter den kapacitet, der findes i fredstid.','At glemme, at mange brugere deler den samme satellitkapacitet.']}},
+{id:'relay',n:'Radiolink og relæ',d:'Sigtelinje, terræn og hvorfor relæer er nødvendige',k:'radiolink los sigtelinje relæ terræn mast retransmission',b:[-36,36,-16,16,14],yaw:-.2,pitch:.62,h:(x,y)=>7.5*Math.exp(-(x*x)/70)*(.85+.3*fbm(y*.1,1,2))+(fbm(x*.08,y*.08,5)-.5)*1.4,
+build:(A,G)=>{A(M=>{G.truck(M,-28,-2);G.mast(M,-25,3,8)});A(M=>{G.truck(M,28,-1);G.mast(M,25,3,8)});A(M=>{G.mast(M,0,0,6);G.truck(M,-2,5)})},
+dyn:(D,t)=>{const ph=t%10,a=D.gp(-25,3,8.2),b=D.gp(25,3,8.2),r=D.gp(0,0,6.2);
+if(ph<5){D.link(a,b,'los',{arc:0,off:true,col:D.red,offA:.8});D.x(D.gp(0,1.5,1.5));D.link(a,r,'los',{off:true,arc:1});D.link(r,b,'los',{off:true,arc:1});D.cap('Bakken blokerer sigtelinjen. En direkte radiolink virker ikke.')}
+else{D.link(a,r,'los',{arc:1,pk:[.35,3],hi:true});D.link(r,b,'los',{arc:1,pk:[.35,3],hi:true});D.lab([r[0],r[1],r[2]+3],'Relæ på bakketop',D.ink,0);D.cap('Et relæ på bakketoppen genskaber forbindelsen. Det skal også beskyttes, forsynes og bemandes.')}
+D.lab([a[0],a[1],a[2]+2.5],'Station A',D.ink,2);D.lab([b[0],b[1],b[2]+2.5],'Station B',D.ink,2)},
+tx:{what:'Radiolinks med høj kapacitet kræver fri sigtelinje mellem antennerne. Bakker, bygninger og jordens krumning blokerer. Et relæ på et højt punkt sender signalet videre.',why:'Relæer forlænger rækkevidden, men hver relæstation er en enhed, der skal transporteres, beskyttes, forsynes og bemandes. Det binder ressourcer.',ask:['Hvor mange relæstationer kræver det at dække vores område, og hvem bemander dem?','Hvad er planen, hvis en relæstation går tabt?','Kan relæer være ubemandede eller luftbårne?'],trade:['Højere master giver længere rækkevidde, men er langsommere at stille op og lettere at se.','Flere relæer giver dækning, men flere sårbare punkter.'],pit:['At planlægge forbindelser på et fladt kort uden at se på terrænet.']}},
+{id:'ddc',n:'Deployerbart datacenter',d:'Servere, strøm, køling og brændstof i felten',k:'datacenter container server strøm køling generator brændstof ups fog felt',b:[-24,24,-14,14,8],yaw:-.55,pitch:.72,
+build:(A,G)=>{A(M=>{const b=G.z(-6,-3),cc=mix(G.veh,[0,0,0],.08);M.B(-6,-3,b,6,2.4,.1,G.K.dark);M.B(-6,-4.15,b,6,.1,2.6,cc);M.B(-6,-1.85,b,6,.1,2.6,cc);M.B(-9,-3,b,.1,2.4,2.6,cc);M.B(-3,-3,b,.1,2.4,2.6,cc);[-7.6,-6,-4.4].forEach(x=>G.srv(M,x,-3,2.3))});A(M=>{G.cool(M,-8,.8);G.cool(M,-4.4,.8);M.B(3,-3,G.z(3,-3),3,2,2,[120,126,132]);G.gen(M,10,-3.5);G.gen(M,10,.2);M.CY(16,-1.5,G.z(16,-1.5),1.4,2.2,G.K.grey,10);G.dish(M,-15,-2)})},
+dyn:(D,t)=>{const e=envO(),c=calc(60,e),am=D.amber,rd=[220,80,50],P={tk:D.gp(16,-1.5,2.4),gn:D.gp(10,-1.6,2.2),up:D.gp(3,-3,2.2),rk:D.gp(-6,-3,2.6),cl:D.gp(-6.2,.8,1.9),ds:D.gp(-15,-2,2.6)};
+D.link(P.tk,P.gn,'lan',{col:am,dash:[],arc:.8,pk:[.15,2],dir:1,lab:'Diesel'});D.link(P.gn,P.up,'lan',{col:am,dash:[],arc:.8,pk:[.4,4],dir:1,lab:'Strøm'});D.link(P.up,P.rk,'lan',{col:am,dash:[],arc:.8,pk:[.4,4],dir:1});D.link(P.rk,P.cl,'lan',{col:rd,dash:[],arc:1.5,pk:[.35,4],dir:1,lab:'Varme'});D.link(P.rk,P.ds,'lan',{arc:1,pk:[.4,3],lab:'Data'});
+D.lab([P.rk[0],P.rk[1],P.rk[2]+3.5],'IT-last 60 kW',D.ink,0);D.lab([P.cl[0],P.cl[1]+1,P.cl[2]+3],'Køling ca. '+fmt(c.cool),D.ink,1);D.lab([P.gn[0],P.gn[1],P.gn[2]+3.5],'I alt ca. '+fmt(c.tot),D.ink,1);D.lab([P.tk[0],P.tk[1],P.tk[2]+3],'ca. '+fuel(c.fuel)+' diesel/døgn',D.ink,1);
+D.cap('Miljø: '+e.n.toLowerCase()+'. Al strøm, som IT bruger, bliver til varme. Her går ca. '+Math.round(c.cool/c.tot*100)+' % af strømmen til køling. Skift miljø nedenfor.')},
+tx:{what:'Et deployerbart datacenter er cloud-kapacitet i containere: servere og lagring, køling, nødstrøm (UPS), generatorer og brændstof. Det er fog-laget i operationsområdet.',why:'Datacentret er kun så stærkt som dets strøm, køling og logistik. Miljøet ændrer behovet markant: i ørken kan køling bruge næsten lige så meget strøm som selve IT-udstyret.',ask:['Hvem skal drive det i felten, og hvilke kompetencer kræver det?','Hvor meget brændstof bruger det, og hvor ofte skal der fyldes op?','Hvor hurtigt kan det pakkes ned og flyttes?','Er der reserve på strøm og køling (N+1), hvis én enhed svigter?'],trade:['Mere regnekraft lokalt giver robusthed, men mere strøm, varme og brændstof.','Hurtig flytning kræver kompakt udstyr, som ofte har mindre kapacitet.'],pit:['At dimensionere efter IT-lasten alene og glemme køling og reserve.','At undervurdere varme, støv og fugt i det miljø, udstyret skal stå i.']}},
+{id:'fmn',n:'Missionsnetværk (FMN)',d:'Hvordan nationer kobler deres netværk sammen',k:'fmn federated mission networking missionsnetværk allierede interoperabilitet gateway nato dag nul',b:[-36,36,-24,26,10],yaw:-.2,pitch:.9,
+build:(A,G)=>{NP.forEach((p,i)=>A(M=>{G.bld(M,p[0]-3,p[1],5,4,3,mix(G.K.con,NC[i],.35));G.ifv(M,p[0]+4,p[1]+3);G.truck(M,p[0]+3,p[1]-3.5)}));NP.forEach(p=>{const gx=p[0]+(0-p[0])*.55,gy=p[1]+(-1-p[1])*.55;A(M=>M.B(gx,gy,G.z(gx,gy),1.8,1.8,1.6,G.K.white))});A(M=>{G.bld(M,0,-1,5,5,3.4,G.K.white);G.dish(M,3.5,2.5)})},
+dyn:(D,t)=>{const s=Math.floor((t%12)/4),d=(s+1)%3,gw=NP.map(p=>[p[0]+(0-p[0])*.55,p[1]+(-1-p[1])*.55]),core=D.gp(0,-1,3.8);
+NP.forEach((p,i)=>{D.ring(p[0],p[1],9,NC[i],{fill:.12,a:.6});D.link(D.gp(p[0]-3,p[1],3.2),D.gp(...gw[i],1.8),'lan',{col:NC[i],dash:[],pk:[.3,1]});D.link(D.gp(...gw[i],1.8),core,'los',{col:NC[i],pk:[.3,1]});D.lab(D.gp(p[0],p[1],6.5),'Nation '+'ABC'[i],NC[i],1,'700 14px')});
+const R=[D.gp(NP[s][0]-3,NP[s][1],3.2),D.gp(...gw[s],1.8),core,D.gp(...gw[d],1.8),D.gp(NP[d][0]-3,NP[d][1],3.2)];for(let k=0;k<4;k++)D.link(R[k],R[k+1],'los',{col:D.acc,hi:true,dir:1,pk:[.6,2],arc:1});
+D.lab([core[0],core[1],core[2]+3],'Fælles kerne',D.ink,0);D.lab(D.gp(...gw[0],4),'Gateway',D.ink,5);
+D.cap('Nation '+'ABC'[s]+' deler information med nation '+'ABC'[d]+' gennem den fælles kerne. Standarder, tjenester og procedurer er aftalt før missionen.')},
+tx:{what:'Federated Mission Networking (FMN) er NATO’s ramme for, hvordan nationer på forhånd aftaler standarder, tjenester og procedurer, så deres netværk kan kobles sammen i ét missionsnetværk fra dag ét.',why:'Uden fælles aftaler tager det uger eller måneder at koble nationer sammen, og imens deler man information med papir og forbindelsesofficerer. Krav om FMN-overholdelse bør stå i enhver anskaffelse af C2-systemer.',ask:['Overholder vores systemer de gældende FMN-specifikationer?','Hvor lang tid tager det i dag at koble os på et missionsnetværk?','Hvilke tjenester skal vi kunne levere til og modtage fra allierede?','Øver vi tilkoblingen jævnligt sammen med allierede?'],trade:['Nationale særløsninger kan være hurtigere at indføre, men koster interoperabilitet.','Fælles standarder kan betyde kompromiser med nationale ønsker.'],pit:['At købe et system og først bagefter spørge, om det kan tale med allierede.']}},
+{id:'cds',n:'Klassifikationsdomæner',d:'Adskilte netværk og kontrolleret overførsel',k:'klassifikation domæne cross domain cds sikkerhed adskillelse gateway netværk niveau',b:[-32,32,-16,16,8],yaw:-.3,pitch:.82,
+build:(A,G)=>{A(M=>{G.srv(M,-22,-3);G.srv(M,-22,0);G.srv(M,-22,3);G.bld(M,-12,5,4,3,2.4)});A(M=>{G.srv(M,22,-3);G.srv(M,22,0);G.srv(M,22,3);G.bld(M,12,5,4,3,2.4)});A(M=>{for(let y=-15;y<=15;y+=2){if(Math.abs(y)<3)continue;M.B(0,y,G.z(0,y),.25,2,1.6,G.K.grey)}});A(M=>{const b=G.z(0,0);M.B(0,0,b,3,3,2.6,G.K.white);M.B(0,0,b+2.6,3.2,3.2,.2,G.K.roof)})},
+dyn:(D,t)=>{const red=[200,70,60],grn=[40,150,90];D.ring(-16,0,12,red,{fill:.1,a:.6});D.ring(16,0,12,grn,{fill:.1,a:.6});
+const g=D.gp(0,0,2.8);D.link(D.gp(22,0,3.4),g,'lan',{col:grn,pk:[.35,3],dir:1,arc:1});D.link(g,D.gp(-22,0,3.4),'lan',{col:red,pk:[.35,1],dir:1,arc:1});D.link(D.gp(-22,3,3.4),g,'lan',{col:red,pk:[.3,1],dir:1,arc:1.5});
+const ph=(t*1.3)%1,k=Math.floor(t*1.3)%3;D.ring(0,0,2.5+ph*3,k===2?D.red:D.green,{a:1-ph});
+D.lab(D.gp(-16,-9,4),'Højt niveau',red,1,'700 14px');D.lab(D.gp(16,-9,4),'Lavere niveau',grn,1,'700 14px');D.lab([g[0],g[1],g[2]+3],k===2?'Afvist':'Godkendt overførsel',k===2?D.red:D.green,0);
+D.cap('Netværk på forskellige klassifikationsniveauer holdes adskilt. En godkendt løsning kontrollerer, filtrerer og logger alt, der flyttes, og afviser resten.')},
+tx:{what:'Information på forskellige klassifikationsniveauer behandles på adskilte netværk. Data flyttes kun mellem dem gennem en godkendt løsning (cross-domain solution), der kontrollerer og logger hver overførsel.',why:'Antallet af netværk bestemmer, hvor mange terminaler, kabler, servere og specialister hver stab skal have. Hvor let og hurtigt information kan flyttes, påvirker tempoet i hele beslutningsprocessen.',ask:['Hvilke informationer skal kunne flyttes mellem niveauerne, og hvor hurtigt?','Hvor mange separate netværk og terminaler skal hver stab have?','Hvem godkender løsningen, og hvor lang tid tager godkendelsen?'],trade:['Flere adskilte net giver høj sikkerhed, men mere udstyr og langsommere deling.','Automatiseret overførsel er hurtig, men kræver grundig godkendelse.'],pit:['At undervurdere tiden til sikkerhedsgodkendelse i en anskaffelse.','Manuel flytning af data med USB og papir, fordi der ikke er planlagt en løsning.']}},
+{id:'zt',n:'Zero trust og datasikkerhed',d:'Kontrol af hver bruger, enhed og forespørgsel',k:'zero trust data centric security sikkerhed identitet adgang mærkning cyber',b:[-28,28,-18,18,8],yaw:-.3,pitch:.9,
+build:(A,G)=>{ZTN.forEach((p,i)=>A(M=>i%2?G.srv(M,p[0],p[1]):G.ifv(M,p[0],p[1])));A(M=>G.bld(M,0,0,4,4,3,G.K.white));A(M=>G.person(M,24,13,[150,150,150]),'u')},
+dyn:(D,t)=>{const c=D.gp(0,0,3.3);ZTN.forEach((p,i)=>{D.link(D.gp(p[0],p[1],2.6),c,'lan',{pk:[.25,1],arc:1});const q=ZTN[(i+1)%6];D.link(D.gp(p[0],p[1],2.6),D.gp(q[0],q[1],2.6),'mesh',{arc:2,pk:[.3,1],dir:1})});
+const j=Math.floor(t)%6,ph=t%1;D.ring(ZTN[j][0],ZTN[j][1],2+ph*3,D.green,{a:1-ph});
+const u=D.gp(24,13,1.5),nn=ZTN.reduce((m,p)=>Math.hypot(p[0]-24,p[1]-13)<Math.hypot(m[0]-24,m[1]-13)?p:m),mid=[(u[0]+nn[0])/2,(u[1]+nn[1])/2,D.h((u[0]+nn[0])/2,(u[1]+nn[1])/2)+2];D.link(u,mid,'mesh',{col:D.red,pk:[.5,1],dir:1,arc:.5});D.x(mid);
+D.lab([c[0],c[1],c[2]+3],'Identitet og adgangsregler',D.ink,0);D.lab([u[0],u[1],u[2]+3],'Ukendt enhed: afvist',D.red,1);
+D.cap('Hver forespørgsel kontrolleres: hvem er brugeren, hvilken enhed bruges, og hvilke data må den se? Også inde på vores eget net.')},
+tx:{what:'Zero trust betyder, at ingen bruger eller enhed er betroet på forhånd, heller ikke inde på eget net. Data-centric security betyder, at data er mærket med klassifikation og ejer, så beskyttelsen følger data, uanset hvor de ligger.',why:'Når netværk kobles sammen på tværs af enheder og nationer, er netværkets kant ikke længere et tilstrækkeligt værn. Det ændrer krav til identitet, mærkning af data og drift.',ask:['Hvordan verificeres brugere og enheder, også i felten uden forbindelse til en central identitetstjeneste?','Er vores data mærket, så adgang kan styres automatisk?','Hvem ejer reglerne for, hvem der må se hvad?'],trade:['Mere kontrol giver bedre sikkerhed, men kan koste hastighed og brugervenlighed.','Central identitetstjeneste er enkel at styre, men skal også virke afkoblet.'],pit:['At se sikkerhed som et lag, der kan lægges ovenpå til sidst.']}},
+{id:'virt',n:'Virtualisering og containere',d:'Flere apps på samme hardware, flytbare ved fejl',k:'virtualisering container kubernetes server platform hardware apps redundans',b:[-22,22,-12,12,11],yaw:-.35,pitch:.65,
+build:(A,G)=>{[-10,0,10].forEach((x,k)=>A(M=>{const b=G.z(x,0);M.B(x,0,b,4,3,5,[70,76,86]);for(let i=0;i<6;i++)M.B(x+2.01,0,b+.5+i*.75,.04,2.4,.4,[110,200,140])},'s'+k));VB.forEach((v,i)=>A(M=>M.B(v[0],0,G.z(v[0],0)+5+v[1]*1.5,2.4,2.2,1.3,VC[i]),'b'+i))},
+dyn:(D,t)=>{const ph=t%12,fail=ph>4&&ph<11,e=fail?sst(5,7.5,ph):0;D.m.s1.a=fail?.4:1;
+[[2,-10],[3,10]].forEach(([bi,tx])=>{const v=VB[bi],z0=D.h(v[0],0)+5+v[1]*1.5,z1=D.h(tx,0)+5+2*1.5;D.m['b'+bi].o=[(tx-v[0])*e,0,(z1-z0)*e+Math.sin(Math.PI*e)*4]});
+if(fail){D.ring(0,0,4,D.red);D.lab(D.gp(0,0,10),'Server med fejl',D.red,0)}D.lab(D.gp(-10,0,9.5),'Fysisk server',D.ink,3);
+D.cap(ph<4?'Én fysisk server kører flere apps i virtuelle maskiner eller containere.':ph<7.5?'En server fejler. Platformen flytter automatisk dens apps til de andre servere.':ph<11?'Tjenesterne kører videre. Hardwaren kan skiftes uden at stoppe arbejdet.':'Serveren er udskiftet og klar igen.')},
+tx:{what:'Virtualisering og containere lader mange applikationer dele den samme fysiske hardware. En platform fordeler dem automatisk og flytter dem, hvis en server fejler.',why:'Det betyder færre kasser, mindre strøm og hurtigere genopretning, og at nye apps kan rulles ud uden ny hardware. Men det kræver en fælles platform og folk, der kan drive den.',ask:['Kan vores applikationer køre på en fælles platform, eller kræver hver leverandør sin egen hardware?','Hvem leverer, opdaterer og driver platformen, også i felten?','Hvor hurtigt kan en ny app eller opdatering nå ud til enhederne?'],trade:['Fælles platform giver fleksibilitet, men platformen bliver selv et kritisk punkt.','Færre fysiske servere sparer vægt og strøm, men hver server bærer mere.'],pit:['At købe systemer, der hver især kommer med deres egen hardware og eget rack.']}},
+{id:'flow',n:'Fra sensor til beslutning',d:'Hvordan data bliver til et fælles billede',k:'sensor data beslutning bms flow båndbredde latens edge behandling fælles billede cop',b:[-40,40,-16,16,14],yaw:-.25,pitch:.72,
+build:(A,G)=>{A(M=>G.drone(M,-32,-4,G.z(-32,-4)+10));A(M=>G.ifv(M,-16,2));A(M=>{G.truck(M,1,-2);G.truck(M,4,2.5);G.mast(M,7,-3,8)});A(M=>{G.bld(M,26,1,7,5,3.4);G.dish(M,31,4)})},
+dyn:(D,t)=>{const st=Math.floor((t%12)/3),S2=[[-32,-4],[-16,2],[3,0],[26,1]];D.ring(S2[st][0],S2[st][1],6,D.acc,{fill:.12});
+D.link(D.gp(-32,-4,10),D.gp(-16,2,2.4),'mesh',{pk:[.7,8],dir:1,hi:st===0,lab:'Rå video, Mbit/s'});D.link(D.gp(-16,2,2.4),D.gp(7,-3,8.2),'tac',{arc:3,pk:[.25,2],dir:1,hi:st===1,lab:'Detektion, kbit/s'});D.link(D.gp(7,-3,8.2),D.gp(26,1,3.8),'los',{arc:3,pk:[.3,2],dir:1,hi:st===2,lab:'Melding'});
+['Sensor','Edge-behandling','BMS i brigaden','Staben'].forEach((n,i)=>D.lab(D.gp(S2[i][0],S2[i][1],i===0?13:i===2?11:6.5),n,i===st?D.acc:D.ink,i===st?0:3));
+D.cap(['Sensoren ser noget. Rå video kræver meget båndbredde.','Edge-behandling i køretøjet udvælger det vigtige, så der kun sendes lidt data.','BMS deler meldingen med de enheder og stabe, der skal bruge den.','Staben ser det samlede billede og kan beslutte. Hvert led koster tid, og summen tæller.'][st])},
+tx:{what:'Data går gennem en kæde: sensor, behandling, deling og visning i et fælles billede. Ved hvert led bliver data mindre og mere meningsfulde, men hvert led koster tid.',why:'Hastigheden fra observation til beslutning afhænger af hele kæden, ikke af det hurtigste led. Investeringer i én sensor hjælper ikke, hvis data sidder fast i et svagt led.',ask:['Hvor lang tid går der fra observation til beslutning, og hvor går tiden?','Hvor skal data behandles for at spare båndbredde?','Hvem har brug for hvilke data, og i hvilken form?'],trade:['Behandling ude ved sensoren sparer båndbredde, men kræver regnekraft og strøm.','At sende rådata giver flere muligheder bagud, men belaster nettet.'],pit:['At købe sensorer uden at sikre, at data kan nå frem og blive brugt.','At sende alt til alle og drukne staben i information.']}},
+{id:'pace',n:'PACE og redundans',d:'Primær, alternativ, nød og nødsituation',k:'pace redundans primary alternate contingency emergency hf ordonnans reserve plan',b:[-36,36,-18,20,34],yaw:-.2,pitch:.62,
+build:(A,G)=>{A(M=>{G.truck(M,-28,0);G.mast(M,-25,4,8);G.dish(M,-31,4)});A(M=>{G.truck(M,28,0);G.mast(M,25,4,8);G.dish(M,31,4)});A(M=>G.mast(M,0,8,7));A(M=>G.sat(M,0,-12,30,1));A(M=>G.truck(M,0,15),'cr')},
+dyn:(D,t)=>{const ph=t%16,s=Math.floor(ph/4),a=D.gp(-25,4,8.2),b=D.gp(25,4,8.2),da=D.gp(-31,4,2.6),db=D.gp(31,4,2.6),sat=[0,-12,31],rl=D.gp(0,8,7.2);
+D.road([[-26,5],[-20,15],[20,15],[26,5]]);
+D.link(da,sat,'satcom',s===0?{pk:[.25,2],hi:true,lab:'Primær: SATCOM'}:{off:true});D.link(sat,db,'satcom',s===0?{pk:[.25,2],hi:true}:{off:true});if(s>0)D.x([sat[0],sat[1],sat[2]-6]);
+D.link(a,rl,'los',s===1?{arc:1,pk:[.35,3],hi:true,lab:'Alternativ: radiolink'}:{arc:1,off:true});D.link(rl,b,'los',s===1?{arc:1,pk:[.35,3],hi:true}:{arc:1,off:true});if(s>1)D.x([rl[0],rl[1],rl[2]+2]);
+D.link(a,b,'tac',s===2?{arc:24,pk:[.12,1],hi:true,lab:'Nødplan: HF'}:{arc:24,off:true});if(s>2)D.x([0,4,D.h(0,4)+28]);
+const cx2=s===3?-24+48*sst(12.3,15.7,ph):-24;D.m.cr.o=[cx2,0,0];if(s===3)D.lab(D.gp(cx2,15,4),'Nødsituation: ordonnans',D.acc,0);
+D.cap(['Primær: SATCOM. Høj kapacitet, men afhængig af satellitten.','Primær er nede. Alternativ: radiolink via relæ.','Også radiolinken er nede. Nødplan: HF-radio over lang afstand, kun korte meldinger.','Nødsituation: ordonnans med papir. Langsomt, men virker uden elektronik.'][s])},
+tx:{what:'En PACE-plan beskriver fire lag af kommunikation: Primary, Alternate, Contingency og Emergency. Når ét lag svigter, ved alle, hvad det næste er.',why:'Reservemidler er kun reelle, hvis de er uafhængige af hinanden, er bemandede og bliver øvet. Ellers fejler de alle af samme årsag på samme tid.',ask:['Har hver enhed en PACE-plan, som faktisk er øvet?','Er reservemidlerne uafhængige af hinanden, eller afhænger de af den samme satellit, mast eller strømkilde?','Hvilke opgaver kan løses på hvert trin, og hvilke kan ikke?'],trade:['Flere uafhængige midler giver robusthed, men koster udstyr, uddannelse og vægt.'],pit:['En PACE-plan, der kun findes på papir.','Alle fire trin afhænger af den samme strømforsyning.']}}];
+const TOPI=Object.fromEntries(TOPS.map(t=>[t.id,t]));
+
+const buildTopic=()=>{const tp=TOPI[S.topic];if(!tp||!tp.b)return;const e=envO(),P=PAL[e.id];TS={tp,models:[],m:{},env:e.id};const[x0,x1,y0,y1]=tp.b,nx=44,ny=Math.max(14,Math.round(nx*(y1-y0)/(x1-x0))),sx=(x1-x0)/nx,sy=(y1-y0)/ny,n1=nx+1,Hh=new Float32Array(n1*(ny+1));
+for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)Hh[j*n1+i]=tH(x0+i*sx,y0+j*sy);
+const lo=hex(P.lo),mi=hex(P.mi),hi=hex(P.hi),pk=hex(P.pk),fo=hex(P.fo),w1=hex(P.w1),w2=hex(P.w2),C=[];
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*n1+i,a=Hh[k],b=Hh[k+1],c=Hh[k+n1],d=Hh[k+n1+1],xc=x0+(i+.5)*sx,yc=y0+(j+.5)*sy;let Cq;
+if(tp.w&&tp.w(xc,yc))Cq=mix(w1,w2,.45);else{const dx=((b+d)-(a+c))/(2*sx),dy=((c+d)-(a+b))/(2*sy),l=Math.hypot(dx,dy,1),dt=Math.max(0,(-dx*LDIR[0]-dy*LDIR[1]+LDIR[2])/l),t=Math.min(1,((a+b+c+d)/4)/10);Cq=t<.4?mix(lo,mi,t/.4):t<.75?mix(mi,hi,(t-.4)/.35):mix(hi,pk,(t-.75)/.25);Cq=mul(Cq,.4+.95*dt)}C.push(Cq)}
+TB={nx,ny,x0,y0,sx,sy,H:Hh,C,lo:mul(lo,.42),w2:mul(w2,.6)};const G=kit(e,tH);
+const A=(fn,key)=>{const M=mkB();fn(M);prepF(M.F);const o={F:M.F,a:1,o:[0,0,0]};TS.models.push(o);if(key)TS.m[key]=o;return o};tp.build(A,G,e);need=true};
+
+const drawTopicBase=()=>{if(!W||!TB)return;setCam();const c=cx;c.setTransform(DPR,0,0,DPR,0,0);const s1=col('--sky1'),s2=col('--sky2');const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(mix(s1,[90,130,170],.18)));g.addColorStop(.55,rgb(s1));g.addColorStop(1,rgb(s2));c.fillStyle=g;c.fillRect(0,0,W,H);
+drawGround(c,TS.tp.b,-2.5,mix(s1,s2,.55));const{nx,ny,x0,y0,sx,sy,H:Hh,C}=TB,n1=nx+1,sp=new Array(n1*(ny+1));for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)sp[j*n1+i]=prj(x0+i*sx,y0+j*sy,Hh[j*n1+i]);
+const tp=TS.tp,sk=(x,y)=>tp.w&&tp.w(x,y)?TB.w2:TB.lo;c.lineWidth=.8;
+const edge=[];for(let i=0;i<nx;i++){edge.push([i,0,i+1,0]);edge.push([i,ny,i+1,ny])}for(let j=0;j<ny;j++){edge.push([0,j,0,j+1]);edge.push([nx,j,nx,j+1])}
+edge.forEach(([i,j,i2,j2])=>{const xa=x0+i*sx,ya=y0+j*sy,xb=x0+i2*sx,yb=y0+j2*sy,p=[prj(xa,ya,Hh[j*n1+i]),prj(xb,yb,Hh[j2*n1+i2]),prj(xb,yb,-2.5),prj(xa,ya,-2.5)];if(p.some(q=>!q))return;c.fillStyle=c.strokeStyle=rgb(sk((xa+xb)/2,(ya+yb)/2));c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let k=1;k<4;k++)c.lineTo(p[k][0],p[k][1]);c.closePath();c.fill();c.stroke()});
+const Q=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=sp[j*n1+i],b=sp[j*n1+i+1],d=sp[(j+1)*n1+i],e=sp[(j+1)*n1+i+1];if(!a||!b||!d||!e)continue;Q.push([(a[2]+e[2])/2,j*nx+i,a,b,e,d])}Q.sort((p,q)=>q[0]-p[0]);
+for(const q of Q){c.fillStyle=c.strokeStyle=rgb(C[q[1]]);c.beginPath();c.moveTo(q[2][0],q[2][1]);c.lineTo(q[3][0],q[3][1]);c.lineTo(q[4][0],q[4][1]);c.lineTo(q[5][0],q[5][1]);c.closePath();c.fill();c.stroke()}
+c.strokeStyle='rgba(43,183,204,.16)';c.lineWidth=1;for(let i=0;i<=nx;i+=4){c.beginPath();let on=false;for(let j=0;j<=ny;j++){const p=sp[j*n1+i];if(!p){on=false;continue}on?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);on=true}c.stroke()}for(let j=0;j<=ny;j+=4){c.beginPath();let on=false;for(let i=0;i<=nx;i++){const p=sp[j*n1+i];if(!p){on=false;continue}on?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);on=true}c.stroke()}};
+
+const drawTopicOv=ts=>{if(!W||!TS)return;const c=ox;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);const t=RM?2.5:ts,tp=TS.tp;
+const LK=[],RG=[],LB=[],XS=[];let capT='';const ink=col('--ink'),bg=col('--bg'),acc=col('--acc');TS.models.forEach(m=>{m.a=1;m.o=[0,0,0]});c.lineCap='round';c.lineJoin='round';
+const pp=P=>{c.beginPath();let on=false;for(const p of P){const s=prj(p[0],p[1],p[2]);if(!s){on=false;continue}if(on)c.lineTo(s[0],s[1]);else{c.moveTo(s[0],s[1]);on=true}}};
+const D={t,m:TS.m,ink,acc,red:[214,38,38],green:[34,160,90],amber:[226,150,30],h:tH,gp:(x,y,dz=0)=>[x,y,tH(x,y)+dz],
+link:(A,B,type,o={})=>{const n=24,P=[],len=Math.hypot(B[0]-A[0],B[1]-A[1]),ar=o.arc??((type==='los'||type==='tac'||type==='mesh')?len*.1+1:0);for(let i=0;i<=n;i++){const u=i/n;P.push([A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u+Math.sin(Math.PI*u)*ar])}LK.push([P,type,o])},
+ring:(x,y,r,cl,o={})=>RG.push([x,y,r,cl,o]),lab:(p,txt,cl,pr=5,f='600 13px')=>LB.push([pr,p,txt,cl,f]),x:p=>XS.push(p),cap:s=>{capT=s},road:P=>RG.push(['road',P])};
+tp.dyn(D,t);
+for(const r of RG){if(r[0]==='road'){const P=[];for(let i=0;i<r[1].length-1;i++){const a=r[1][i],b=r[1][i+1];for(let k=0;k<12;k++){const x=a[0]+(b[0]-a[0])*k/12,y=a[1]+(b[1]-a[1])*k/12;P.push([x,y,tH(x,y)+.12])}}c.strokeStyle='rgba(60,56,48,.55)';c.lineWidth=3;pp(P);c.stroke();continue}
+const[x,y,rr,cl,o]=r,P=[];for(let i=0;i<=32;i++){const a=i/32*6.2832,px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;P.push([px,py,tH(px,py)+.25])}if(o.fill){c.fillStyle=rgb(cl,o.fill);pp(P);c.fill()}c.strokeStyle=rgb(cl,o.a??.85);c.lineWidth=2;pp(P);c.stroke()}
+const E=V.E,FA=[];for(const m of TS.models){const o=m.o;for(const f of m.F){const sp=[];let ok=true;for(const p of f.p){const s=prj(p[0]+o[0],p[1]+o[1],p[2]+o[2]);if(!s){ok=false;break}sp.push(s)}if(!ok)continue;const mx=f.m[0]+o[0],my=f.m[1]+o[1],mz=f.m[2]+o[2];let n=f.n;if((E[0]-mx)*n[0]+(E[1]-my)*n[1]+(E[2]-mz)*n[2]<0)n=[-n[0],-n[1],-n[2]];const dt=Math.max(0,n[0]*LDIR[0]+n[1]*LDIR[1]+n[2]*LDIR[2]);FA.push([Math.hypot(E[0]-mx,E[1]-my,E[2]-mz),sp,mul(f.c,.38+.9*dt+.06*Math.max(0,n[2])),m.a])}}
+FA.sort((a,b)=>b[0]-a[0]);c.lineWidth=.6;for(const f of FA){c.globalAlpha=f[3];c.fillStyle=rgb(f[2]);c.strokeStyle='rgba(150,205,214,.22)';c.beginPath();c.moveTo(f[1][0][0],f[1][0][1]);for(let i=1;i<f[1].length;i++)c.lineTo(f[1][i][0],f[1][i][1]);c.closePath();c.fill();c.stroke()}c.globalAlpha=1;
+for(const[P,type,o]of LK){const C=o.col||col(LCOL[type]);if(o.off){c.setLineDash([4,5]);c.lineWidth=1.3;c.strokeStyle=rgb(C,o.offA??.22);pp(P);c.stroke();c.setLineDash([]);continue}
+c.setLineDash([]);c.globalCompositeOperation='lighter';c.lineWidth=o.hi?10:6;c.strokeStyle=rgb(C,o.hi?.24:.14);pp(P);c.stroke();c.globalCompositeOperation='source-over';c.setLineDash(o.dash||LDASH[type]);c.lineDashOffset=-t*6;c.lineWidth=o.hi?2.8:1.8;c.strokeStyle=rgb(C,o.a??.95);pp(P);c.stroke();c.setLineDash([]);
+const sp2=o.pk?o.pk[0]*.33:PK[type][0],cnt=o.pk?o.pk[1]:PK[type][1],SP2=P.map(p=>prj(p[0],p[1],p[2])),hot=mix(C,[255,255,255],.35);for(let k=0;k<cnt;k++){let u=(t*sp2+k/cnt)%1;if(o.dir===-1||(!o.dir&&k%2))u=1-u;const fi=u*(SP2.length-1),i0=Math.floor(fi),i1=Math.min(SP2.length-1,i0+1),a=SP2[i0],b=SP2[i1];if(!a||!b)continue;const x=a[0]+(b[0]-a[0])*(fi-i0),y=a[1]+(b[1]-a[1])*(fi-i0);c.fillStyle=rgb(C,.3);c.beginPath();c.arc(x,y,o.hi?6:4.5,0,6.2832);c.fill();c.fillStyle=rgb(hot);c.beginPath();c.arc(x,y,o.hi?2.6:2,0,6.2832);c.fill()}
+if(o.lab){const m=P[Math.floor(P.length/2)];LB.push([2,[m[0],m[1],m[2]+1.6],o.lab,C,'600 13px'])}}
+XS.forEach(p=>{const s=prj(p[0],p[1],p[2]);if(!s)return;c.lineWidth=7;c.strokeStyle=rgb(bg,.9);for(let k=0;k<2;k++){c.beginPath();c.moveTo(s[0]-8,s[1]-8);c.lineTo(s[0]+8,s[1]+8);c.moveTo(s[0]+8,s[1]-8);c.lineTo(s[0]-8,s[1]+8);c.stroke();c.lineWidth=3.5;c.strokeStyle='rgba(214,38,38,.95)'}});
+LB.sort((a,b)=>a[0]-b[0]);const placed=[],top=capEl.offsetHeight+16;c.textAlign='center';for(const[pr,p,txt,C,f]of LB){const s=prj(p[0],p[1],p[2]);if(!s||s[0]<-40||s[0]>W+40||s[1]<top||s[1]>H-60)continue;c.font=f+' Barlow,system-ui,sans-serif';const w=c.measureText(txt).width+8,r=[s[0]-w/2,s[1]-15,s[0]+w/2,s[1]+4];if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;placed.push(r);c.lineWidth=4;c.strokeStyle=rgb(bg,.92);c.strokeText(txt,s[0],s[1]);c.fillStyle=rgb(C);c.fillText(txt,s[0],s[1])}
+if(capEl.textContent!==capT)capEl.textContent=capT};
+
+/* topic menu */
+const isTopic=()=>S.topic!=='overblik'&&!!(TOPI[S.topic]&&TOPI[S.topic].b);
+const listT=all=>{const q=all?'':TQI.value.trim().toLowerCase();const r=TOPS.filter(t=>!q||(t.n+' '+t.d+' '+t.k).toLowerCase().includes(q));TL.innerHTML=r.length?r.map(t=>`<button class="opt" role="option" data-t="${t.id}" aria-selected="${t.id===S.topic}">${esc(t.n)}<small>${esc(t.d)}</small></button>`).join(''):'<p class="note" style="padding:10px 14px">Ingen emner matcher søgningen.</p>';TL.hidden=false;TQI.setAttribute('aria-expanded','true')};
+const hideT=()=>{TL.hidden=true;TQI.setAttribute('aria-expanded','false');TQI.value=TOPI[S.topic].n};
+const setTopic=id=>{hideT();TQI.blur();const h=id==='overblik'?'scene':id;if(location.hash==='#'+h)route();else location.hash=h};
+TQI.addEventListener('focus',()=>{TQI.value='';listT(true)});TQI.addEventListener('input',()=>listT(false));TQI.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==TQI)hideT()},200));
+TQI.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=TL.querySelector('[data-t]');if(b)setTopic(b.dataset.t)}if(e.key==='Escape'){hideT();TQI.blur()}});
+$('#tb').onclick=()=>{if(TL.hidden){TQI.focus()}else{hideT();TQI.blur()}};
+TL.addEventListener('mousedown',e=>e.preventDefault());TL.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTopic(b.dataset.t)});
+const applyTopic=()=>{const on=isTopic();if(!on)S.topic='overblik';fig.classList.toggle('topic',on);$('#ovOnly').hidden=on;$('#legWrap').hidden=on;TQI.value=TOPI[S.topic].n;
+if(on)buildTopic();else if(builtEnv!==S.env)buildWorld();
+if(W){const hm=camHome();CAM.T=hm.T;CAM.R=hm.R}CAM.goal=null;need=true;drawSide()};
+
+/* side panel */
+const linksOf=id=>L.filter(l=>l[0]===id||l[1]===id).map(l=>({o:NI[l[0]===id?l[1]:l[0]],t:l[2],k:l[0]+'-'+l[1]}));
+const drawSide=()=>{if(isTopic()){const tp=TOPI[S.topic],x=tp.tx,li=a=>`<ul>${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;$('#side').innerHTML=`<div class="card"><h2>${esc(tp.n)}</h2><p>${esc(x.what)}</p><div class="envbox" style="border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)"><b>Hvorfor det betyder noget for dig som chef</b><br>${esc(x.why)}</div><h3>Spørgsmål du bør stille</h3>${li(x.ask)}<h3>Afvejninger</h3>${li(x.trade)}<h3>Typiske faldgruber</h3>${li(x.pit)}</div>`;return}const n=NI[S.sel],e=envO();let h='';
+if(S.dom!=='all'){const d=DOM.find(x=>x.id===S.dom);h+=`<div class="card"><h2>${esc(d.n)}</h2><p>${esc(d.r)}</p><div class="kv">${d.p.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div></div>`}
+if(n){const ls=linksOf(n.id);let eb='';if(n.it){const c=calc(n.it,e);eb=`<div class="envbox"><b>I miljøet ${esc(e.n.toLowerCase())}</b><br>Typisk IT-last ${fmt(n.it)} giver et samlet strømbehov på ca. ${fmt(c.tot)} og ca. ${fuel(c.fuel)} diesel i døgnet. ${esc(e.p[0])}</div>`}
+h+=`<div class="card"><h2>${esc(n.n)}</h2><div class="tags"><span class="tag">${esc(n.ech)}</span><span class="tag ${n.cfe}">${n.cfe}</span>${n.dom.map(d=>`<span class="tag">${esc(DOM.find(x=>x.id===d).n)}</span>`).join('')}</div><p>${esc(n.what)}</p><div class="kv"><div><b>Hardware</b>${esc(n.hw)}</div><div><b>Software og tjenester</b>${esc(n.sw)}</div><div><b>Forbindelser</b><ul>${ls.map(x=>`<li>${esc(x.o.n)}: ${esc(LT[x.t][0])}, ${esc(KM[x.k]||'')}, ${esc(CAP[x.t])}</li>`).join('')}</ul></div><div><b>Begrænsninger og risici</b>${esc(n.risk)}</div></div>${eb}</div>`}
+$('#side').innerHTML=h;$('#selb').textContent=n?n.s+' ↓':''};
+
+const drawLegend=()=>{$('#legend').innerHTML=Object.entries(LT).map(([k,v])=>`<div><svg width="44" height="12"><line class="lk ${k}" x1="2" y1="6" x2="42" y2="6"/></svg><span><b>${esc(v[0])}</b> · ${esc(v[1])}</span></div>`).join('')};
+
+/* svg helpers for the layer stack */
+const mk=(th,el,W,H,pts,m)=>{const c=Math.cos(th),s=Math.sin(th),se=Math.sin(el),ce=Math.cos(el);const raw=(x,y,z)=>{const xr=x*c-y*s,yr=x*s+y*c;return[xr,yr*se-z*ce,yr]};let a=1e9,b=-1e9,cc=1e9,dd=-1e9;pts.forEach(p=>{const r=raw(...p);a=Math.min(a,r[0]);b=Math.max(b,r[0]);cc=Math.min(cc,r[1]);dd=Math.max(dd,r[1])});const k=Math.min((W-2*m)/(b-a),(H-2*m)/(dd-cc));const ox=(W-(b-a)*k)/2-a*k,oy=(H-(dd-cc)*k)/2-cc*k;return{c,s,k,P:(x,y,z=0)=>{const r=raw(x,y,z);return{x:ox+r[0]*k,y:oy+r[1]*k,d:r[2]}}}};
+const pts=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+const shade=(base,f)=>f>0?`color-mix(in srgb,${base} ${100-f}%,#fff)`:`color-mix(in srgb,${base} ${100+f}%,#000)`;
+const box=(pj,x,y,w,d,h,base,z0=0)=>{const{P,c,s}=pj,X=[x-w/2,x+w/2],Y=[y-d/2,y+d/2];let o='';const side=(p1,p2,nx,ny)=>{const yr=nx*s+ny*c;if(yr<=0)return'';const xr=nx*c-ny*s;return`<polygon points="${pts([P(...p1,z0),P(...p2,z0),P(...p2,z0+h),P(...p1,z0+h)])}" style="fill:${shade(base,xr<0?8:-28)}"/>`};
+o+=side([X[1],Y[0]],[X[1],Y[1]],1,0)+side([X[0],Y[1]],[X[0],Y[0]],-1,0)+side([X[1],Y[1]],[X[0],Y[1]],0,1)+side([X[0],Y[0]],[X[1],Y[0]],0,-1);
+o+=`<polygon points="${pts([P(X[0],Y[0],z0+h),P(X[1],Y[0],z0+h),P(X[1],Y[1],z0+h),P(X[0],Y[1],z0+h)])}" style="fill:${shade(base,30)}"/>`;return{d:P(x,y,0).d+z0*.01,s:o}};
+/* layer stack */
+const sv2=$('#stack');
+const drawStack=()=>{const W=sv2.clientWidth,H=sv2.clientHeight;if(!W||!H)return;const g=3.2,w=16,d=11,hh=1.1,n=LAY.length,narrow=W<560;const fw=narrow?W*.56:W*.6;
+const pj=mk(-.6,.55,fw,H,[[-w/2,-d/2,0],[w/2,-d/2,0],[w/2,d/2,0],[-w/2,d/2,0],[-w/2,-d/2,g*(n-1)+hh],[w/2,d/2,g*(n-1)+hh]],12);let o='';
+LAY.forEach((l,i)=>{const base=i===S.layer?'var(--acc)':`color-mix(in srgb,#2f6db5 ${Math.round(i/(n-1)*100)}%,#8a6d3b)`;const r=box(pj,0,0,w,d,hh,base,i*g);const a=pj.P(w/2,d/2,i*g+hh/2),b=pj.P(w/2,-d/2,i*g+hh/2),c=pj.P(-w/2,d/2,i*g+hh/2);const R=[a,b,c].reduce((m,p)=>p.x>m.x?p:m);const lx=fw+8;
+o+=`<g class="n" data-l="${i}">${r.s}<line x1="${R.x.toFixed(1)}" y1="${R.y.toFixed(1)}" x2="${lx-4}" y2="${R.y.toFixed(1)}" stroke="var(--ink)" stroke-opacity=".3"/><rect x="${lx-6}" y="${R.y-16}" width="${W-lx+6}" height="32" fill="transparent"/><text x="${lx}" y="${(R.y+5).toFixed(1)}" style="${i===S.layer?'fill:var(--acc)':''}">${i+1} ${esc(l.n)}</text></g>`});
+sv2.innerHTML=o;const l=LAY[S.layer];$('#layDet').innerHTML=`<div class="card"><h2>${S.layer+1}. ${esc(l.f)}</h2><p>${esc(l.t)}</p><div class="kv"><div><b>Militært særligt</b>${esc(l.m)}</div><div><b>Afhænger af</b>${S.layer?esc(LAY.slice(0,S.layer).map(x=>x.n).join(', ')):'Brændstof, logistik og fysisk beskyttelse.'}</div></div></div>`};
+sv2.addEventListener('click',e=>{const g=e.target.closest('[data-l]');if(!g)return;S.layer=+g.dataset.l;save();drawStack()});
+
+/* echelons */
+const BC=['var(--cCloud)','var(--blue)','var(--cFog)','var(--cEdge)'];
+$('#ech').innerHTML=ECH.map(c=>`<div class="card"><h2>${esc(c.n)}</h2><div class="tags"><span class="tag ${c.cfe.split(' ')[0]}">${esc(c.cfe)}</span><span class="tag">${esc(c.tid)}</span></div><div class="bars">${c.b.map((v,i)=>`<div class="r"><span>${BARN[i]}</span><div class="bar"><i style="width:${v}%;background:${BC[i]}"></i></div></div>`).join('')}</div><div class="kv"><div><b>IT-last</b>${esc(c.it)}</div><div><b>Typisk forsinkelse</b>${esc(c.lat)}</div><div><b>Hardware</b>${esc(c.hw)}</div><div><b>Hvem</b>${esc(c.who)}</div></div></div>`).join('');
+$('#pace').innerHTML=PACE.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+$('#ladder').innerHTML=LAD.map(r=>`<div><b>${r[0]}</b><span>${esc(r[1])}</span></div>`).join('');
+
+/* calculator */
+const PRE=[['Køretøj',.3],['Bataljon',2],['Brigade',8],['Fregat',25],['Fog-DC',60],['Strategisk DC',1500]];
+const toKW=i=>+(0.1*10**(i/100*4.3)).toPrecision(2),toI=v=>Math.round(Math.log10(v/.1)/4.3*100);
+$('#presets').innerHTML=PRE.map(p=>`<button class="chip" data-v="${p[1]}">${esc(p[0])} · ${fmt(p[1])}</button>`).join('');
+$('#presets').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.it=toI(+b.dataset.v);save();drawCalc()};
+$('#it').oninput=e=>{S.it=+e.target.value;save();drawCalc()};
+const SC=[['IT','var(--blue)'],['Tab i UPS og fordeling','var(--mut)'],['Køling','var(--acc)'],['Opvarmning','var(--sat)']];
+const drawCalc=()=>{const e=envO(),v=toKW(S.it),c=calc(v,e);$('#it').value=S.it;$('#itv').textContent=fmt(v);$('#calcT').textContent='Beregner: '+e.n.toLowerCase();
+const seg=[c.it,c.loss,c.cool,c.heat];$('#sb').innerHTML=seg.map((x,i)=>x>0?`<i style="width:${x/c.tot*100}%;background:${SC[i][1]}"></i>`:'').join('');
+$('#sbl').innerHTML=seg.map((x,i)=>x>0?`<div><svg width="12" height="12"><rect width="12" height="12" rx="2" style="fill:${SC[i][1]}"/></svg>${SC[i][0]} ${Math.round(x/c.tot*100)} %</div>`:'').join('');
+$('#outs').innerHTML=[['Samlet strømbehov',fmt(c.tot)],['Varme der skal fjernes',fmt(c.hl)],['Generator inkl. reserve',fmt(c.gen)],['Diesel pr. døgn',fuel(c.fuel)]].map(r=>`<div class="out"><small>${r[0]}</small><div class="big">${r[1]}</div></div>`).join('');
+$('#envT').textContent=e.n+' · '+e.t;$('#envR').textContent=e.r+' Dimensionerende udetemperatur ca. '+e.d+' °C, kølefaktor ca. '+String(e.k).replace('.',',')+(e.gen<1?', generator nedjusteret til ca. '+Math.round(e.gen*100)+' %':'')+'.';$('#envP').innerHTML=e.p.map(x=>`<li>${esc(x)}</li>`).join('')};
+const drawDomCard=()=>{const d=DOM.find(x=>x.id===S.dom);const el=$('#domCard');if(!d||d.id==='all'){el.innerHTML='<p>Vælg et domæne for at se, hvad der bliver vigtigt dér. Valget gælder også 3D-kortet.</p>';return}el.innerHTML=`<h2>${esc(d.n)}</h2><p>${esc(d.r)}</p><div class="kv">${d.p.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div>`};
+
+/* glossary */
+const drawGl=()=>{const q=$('#q').value.trim().toLowerCase();const r=GL.filter(g=>!q||(g[0]+' '+g[1]).toLowerCase().includes(q));$('#gl').innerHTML=r.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');$('#none').hidden=r.length>0};
+$('#q').oninput=drawGl;
+
+
+/* interaction */
+const PT=new Map();let gest=null;
+const clampR=r=>Math.max(isTopic()?10:16,Math.min(CAM.fitR*2.5,r));
+const clampT=()=>{const b=isTopic()?TOPI[S.topic].b:[X0,X1,Y0,Y1],m=40;CAM.T[0]=Math.max(b[0]-m,Math.min(b[1]+m,CAM.T[0]));CAM.T[1]=Math.max(b[2]-m,Math.min(b[3]+m,CAM.T[1]))};
+const panBy=(dx,dy)=>{setCam();const s=CAM.R/V.F,fl=Math.hypot(V.f[0],V.f[1])||1,fx=V.f[0]/fl,fy=V.f[1]/fl,k=s/Math.max(.4,Math.sin(CAM.pitch));CAM.T[0]+=-dx*s*V.r[0]+dy*k*fx;CAM.T[1]+=-dx*s*V.r[1]+dy*k*fy;clampT();need=true};
+const clampP=p=>Math.max(.22,Math.min(1.35,p));
+ov.addEventListener('pointerdown',e=>{try{ov.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,{x:e.clientX,y:e.clientY});CAM.goal=null;if(PT.size===1)gest={mode:e.pointerType==='mouse'&&(e.button===2||e.shiftKey)?'rot':'pan',sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};else if(PT.size===2){const[a,b]=[...PT.values()];gest={mode:'two',d:Math.hypot(a.x-b.x,a.y-b.y),ang:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,moved:true}}});
+ov.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p||!gest)return;p.x=e.clientX;p.y=e.clientY;
+if(gest.mode==='two'){if(PT.size<2)return;const[a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;CAM.R=clampR(CAM.R*gest.d/Math.max(10,d));let da=ang-gest.ang;if(da>Math.PI)da-=6.2832;if(da<-Math.PI)da+=6.2832;CAM.yaw+=da;CAM.pitch=clampP(CAM.pitch+(my-gest.my)*.005);panBy(mx-gest.mx,0);Object.assign(gest,{d,ang,mx,my});need=true;return}
+const dx=e.clientX-gest.lx,dy=e.clientY-gest.ly;gest.lx=e.clientX;gest.ly=e.clientY;if(Math.hypot(e.clientX-gest.sx,e.clientY-gest.sy)>7)gest.moved=true;if(!gest.moved)return;if(gest.mode==='rot'){CAM.yaw+=dx*.006;CAM.pitch=clampP(CAM.pitch+dy*.004)}else panBy(dx,dy);need=true});
+const up=e=>{PT.delete(e.pointerId);if(!gest)return;if(gest.mode==='two'){if(PT.size===1){const[a]=[...PT.values()];gest={mode:'pan',sx:a.x,sy:a.y,lx:a.x,ly:a.y,moved:true}}else if(!PT.size)gest=null;return}
+if(PT.size)return;if(!gest.moved&&e.type==='pointerup'&&!isTopic()){const r=ov.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=30;N.forEach(n=>{for(const q of[n.sym,n.sp]){if(!q)continue;const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=n}}});if(best){S.sel=best.id;save();need=true;drawSide()}}gest=null};
+ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);ov.addEventListener('contextmenu',e=>e.preventDefault());
+ov.addEventListener('wheel',e=>{e.preventDefault();CAM.R=clampR(CAM.R*Math.exp(e.deltaY*.0012));CAM.goal=null;need=true},{passive:false});
+const goTo=(T,R,yaw)=>{CAM.goal={T:T.slice(),R,yaw:yaw??CAM.yaw};if(RM){CAM.T=CAM.goal.T;CAM.R=R;CAM.yaw=CAM.goal.yaw;CAM.goal=null;need=true}};
+$('#zi').onclick=()=>goTo(CAM.T,clampR(CAM.R*.7));$('#zo').onclick=()=>goTo(CAM.T,clampR(CAM.R*1.4));
+$('#fo').onclick=()=>{const n=NI[S.sel];if(n)goTo([n.x,n.y,n.mt==='sat'?40:n.bz],clampR(Math.min(CAM.fitR*.3,70)))};
+$('#fa').onclick=()=>{const y=CAM.yaw,hm=camHome(true);CAM.yaw=y;goTo(hm.T,hm.R,hm.yaw)};
+$('#selb').onclick=()=>$('#side').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+$('#full').onclick=()=>{const on=!fig.classList.contains('full');fig.classList.toggle('full',on);$('#full').setAttribute('aria-pressed',on);$('#full').textContent=on?'Luk':'Fuld'};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fig.classList.contains('full'))$('#full').click()});
+const GM=['hex','kvadrat','ingen'],GLB={hex:'Hex',kvadrat:'Kvadrat',ingen:'Uden gitter'},gb=$('#grid');gb.textContent=GLB[S.grid];gb.onclick=()=>{S.grid=GM[(GM.indexOf(S.grid)+1)%3];gb.textContent=GLB[S.grid];save();need=true};
+const nb=$('#names');nb.setAttribute('aria-pressed',S.names);nb.onclick=()=>{S.names=!S.names;nb.setAttribute('aria-pressed',S.names);save()};
+const sceneOn=()=>$('#v-scene').classList.contains('on');
+const loop=ts=>{requestAnimationFrame(loop);if(!sceneOn()||document.hidden)return;if(CAM.goal){const g=CAM.goal,k=.14;CAM.T=CAM.T.map((v,i)=>v+(g.T[i]-v)*k);CAM.R+=(g.R-CAM.R)*k;const dy=g.yaw-CAM.yaw;CAM.yaw+=dy*k;if(Math.abs(g.R-CAM.R)<.3&&Math.hypot(...CAM.T.map((v,i)=>v-g.T[i]))<.2&&Math.abs(dy)<.003){CAM.T=g.T;CAM.R=g.R;CAM.yaw=g.yaw;CAM.goal=null}need=true}if(isTopic()){if(need){need=false;drawTopicBase()}drawTopicOv(ts/1000)}else{if(need){need=false;drawBase()}drawOv(ts/1000)}};
+const ro0=new ResizeObserver(resize);ro0.observe(fig);
+new MutationObserver(()=>{CC={};need=true}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{CC={};need=true})}catch(_){}
+requestAnimationFrame(loop);
+
+/* routing */
+const VIEWS=['scene','lag','niv','env','ord'];
+const route=()=>{let v=location.hash.slice(1),tv=null;if(TOPI[v]&&TOPI[v].b){tv=v;v='scene'}else if(!VIEWS.includes(v))v='scene';if(v==='scene'){const nt=tv||'overblik';if(nt!==S.topic||!fig.dataset.init){S.topic=nt;fig.dataset.init='1';applyTopic()}}VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));hideT();$('#main').scrollTop=0;requestAnimationFrame(()=>{resize();need=true;drawStack()})};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const hv=b.dataset.v==='scene'&&isTopic()?S.topic:b.dataset.v;if(location.hash==='#'+hv)route();else location.hash=hv};
+addEventListener('hashchange',route);
+
+function all(){refreshChips();if(isTopic()){if(!TS||TS.env!==S.env||TS.tp.id!==S.topic)buildTopic()}else if(builtEnv!==S.env)buildWorld();need=true;drawSide();drawCalc();drawDomCard()}
+const ro2=new ResizeObserver(drawStack);ro2.observe(sv2);
+drawLegend();drawGl();all();route();
+}
+</script>
+</body>
+</html>
