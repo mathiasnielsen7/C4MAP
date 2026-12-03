@@ -22,7 +22,7 @@
    COLOUR map paper / night graphite, friendly blue, cloud-fog-edge tones, orange-red for selection, green unclassified banner
    TYPE Barlow Condensed display + Barlow text
    LAYOUT phone: banner, title, scene, filters, detail card, bottom tabs; desktop: scene left, panel right */
-:root{color-scheme:dark;--bg:#0a0f12;--ink:#d3dfdc;--mut:#7f9692;--panel:#10181c;--line:#1f2d32;--sky1:#0b1317;--sky2:#05090b;--acc:#d9a032;--blue:#2bb7cc;--cCloud:#3f7fb8;--cFog:#2a9a8a;--cEdge:#8c9440;--sat:#9a80e0;--tac:#46b46e;--mesh:#d9a032;--tdl:#d04a7c;--sea:#0f3445;--lFi:#6f8286;--lLan:#4d5f63;--lSat:#6a55a8;--lLos:#1b7c8b;--lTac:#2c7a4a;--lMesh:#9a7022;--lTdl:#8f3656}
+:root{color-scheme:dark;--bg:#0a0f12;--ink:#d3dfdc;--mut:#7f9692;--panel:#10181c;--line:#1f2d32;--sky1:#0b1317;--sky2:#05090b;--acc:#d9a032;--blue:#2bb7cc;--cCloud:#3f7fb8;--cFog:#2a9a8a;--cEdge:#8c9440;--sat:#c9b98a;--tac:#46b46e;--mesh:#d9a032;--tdl:#b0523f;--sea:#0f3445;--lFi:#9aa9ad;--lLan:#66767a;--lSat:#c9b98a;--lLos:#3e9fae;--lTac:#7f9c4c;--lMesh:#c7923a;--lTdl:#d6dcd8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -241,7 +241,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 <script src="grafdata.js"></script>
 <script>
 {
-const APPV='202612032040';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV&&!sessionStorage.getItem('c4rl'+v)){sessionStorage.setItem('c4rl'+v,'1');location.replace(location.pathname+'?v='+v+location.hash)}}).catch(()=>{})}catch(e){}
+const APPV='20261203204503';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV&&!sessionStorage.getItem('c4rl'+v)){sessionStorage.setItem('c4rl'+v,'1');location.replace(location.pathname+'?v='+v+location.hash)}}).catch(()=>{})}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st={};try{st=JSON.parse(localStorage.getItem('c4app')||'{}')}catch(e){}
@@ -619,7 +619,7 @@ const w=(C2W[o.type]||1.5)*(o.sel?1.7:o.hi?1.3:1),deg=o.a!==undefined&&o.a<.95;
 c.setLineDash([]);c.lineWidth=w+2.2;c.strokeStyle='rgba(4,10,12,.55)';st();
 c.setLineDash(deg?[6,5]:(C2D[o.type]||[]));c.lineWidth=w;c.strokeStyle=rgb(C,deg?Math.max(.5,o.a):.95);st();c.setLineDash([]);
 const g0=segs[0][0],g1=segs[segs.length-1][segs[segs.length-1].length-1];c.fillStyle=rgb(C);for(const q of[g0,g1]){c.beginPath();c.arc(q[0],q[1],2.2,0,6.2832);c.fill()}
-const sp=56,off=((o.t||0)*14)%sp,rev=o.dir===-1;c.strokeStyle=rgb(mix(C,[255,255,255],.3),.95);c.lineWidth=Math.max(1.4,w);c.lineCap='round';
+const sp=56,off=0,rev=o.dir===-1;c.strokeStyle=rgb(mix(C,[255,255,255],.3),.95);c.lineWidth=Math.max(1.4,w);c.lineCap='round';
 for(const g of segs){const L2=[];let acc=0;for(let i=1;i<g.length;i++){const d=Math.hypot(g[i][0]-g[i-1][0],g[i][1]-g[i-1][1]);L2.push(d);acc+=d}if(acc<34)continue;
 for(let d=off+10;d<acc-6;d+=sp){let dd=rev?acc-d:d,i=0;while(i<L2.length-1&&dd>L2[i]){dd-=L2[i];i++}const a=g[i],b=g[i+1],f=L2[i]?Math.min(1,dd/L2[i]):0,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;let an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(rev)an+=Math.PI;const k=4.5;c.beginPath();c.moveTo(x-Math.cos(an-.6)*k,y-Math.sin(an-.6)*k);c.lineTo(x,y);c.lineTo(x-Math.cos(an+.6)*k,y-Math.sin(an+.6)*k);c.stroke()}}};
 const pill=(c,x,y,txt,C)=>{c.font='600 13px Barlow,system-ui,sans-serif';const w=c.measureText(txt).width+16,hh=24;x=Math.max(w/2+4,Math.min(W-w/2-4,x));c.fillStyle='rgba(7,18,23,.94)';c.strokeStyle=rgb(C,.9);c.lineWidth=1;c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y-hh/2,w,hh,6);else c.rect(x-w/2,y-hh/2,w,hh);c.fill();c.stroke();c.fillStyle=rgb(col('--ink'));c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);c.textBaseline='alphabetic'};
@@ -652,7 +652,7 @@ const bfs=(n,adj,s,d,dead)=>{const nb=Array.from({length:n},()=>[]);adj.forEach(
 const MESHN=[[-28,0],[-14,11],[-14,-11],[-4,0],[2,14],[2,-14],[16,4],[28,-1],[16,-9]];
 const MESHA=[];MESHN.forEach((a,i)=>MESHN.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1])<18)MESHA.push([i,j])}));
 const MESHR0=bfs(MESHN.length,MESHA,0,7,-1),MESHD=MESHR0[Math.floor(MESHR0.length/2)];
-const NC=[[77,127,184],[47,147,132],[150,110,190]],NP=[[-22,-10],[22,-10],[0,15]];
+const NC=[[77,127,184],[47,147,132],[190,170,110]],NP=[[-22,-10],[22,-10],[0,15]];
 const ZTN=[0,1,2,3,4,5].map(i=>{const a=i/6*6.2832+.4;return[Math.cos(a)*14,Math.sin(a)*12]});
 const VB=[[-10,0],[-10,1],[0,0],[0,1],[10,0],[10,1]],VC=[[214,120,60],[80,150,210],[120,180,90],[200,90,140],[230,180,60],[110,110,200]];
 
@@ -662,7 +662,7 @@ const TOPS=[
 build:(A,G)=>{MESHN.forEach((p,i)=>A(M=>G.ifv(M,p[0],p[1]),'n'+i))},
 dyn:(D,t)=>{const ph=t%14,dead=ph>5&&ph<11?MESHD:-1;MESHN.forEach((p,i)=>{D.m['n'+i].a=i===dead?.3:1});
 for(const[i,j]of MESHA){const A=D.gp(...MESHN[i],2.4),B=D.gp(...MESHN[j],2.4);D.link(A,B,'mesh',i!==dead&&j!==dead?{arc:2,pk:[.2,1],a:.96}:{arc:2,off:true})}
-const r=bfs(MESHN.length,MESHA,0,7,dead);for(let k=0;k<r.length-1;k++)D.link(D.gp(...MESHN[r[k]],2.4),D.gp(...MESHN[r[k+1]],2.4),'mesh',{arc:2,col:[70,205,225],hi:true,dir:1,pk:[.55,2]});
+const r=bfs(MESHN.length,MESHA,0,7,dead);for(let k=0;k<r.length-1;k++)D.link(D.gp(...MESHN[r[k]],2.4),D.gp(...MESHN[r[k+1]],2.4),'mesh',{arc:2,col:[232,236,230],hi:true,dir:1,pk:[.55,2]});
 D.lab(D.gp(...MESHN[0],5.5),'Afsender',D.ink,1);D.lab(D.gp(...MESHN[7],5.5),'Modtager',D.ink,1);
 if(dead>=0){D.ring(...MESHN[dead],4,D.red);D.lab(D.gp(...MESHN[dead],5.5),'Ude af drift',D.red,0)}
 D.cap(ph<5?'En melding hopper fra køretøj til køretøj, indtil den når modtageren.':ph<11?'Et køretøj falder ud. Nettet finder selv en ny vej, uden at nogen griber ind.':'Køretøjet er tilbage og indgår automatisk i nettet igen.')},
@@ -680,7 +680,7 @@ tx:{what:'Cloud er store, faste datacentre langt bagude. Fog er mindre datacentr
 build:(A,G)=>{A(M=>{G.cont(M,-20,-1.4);G.cont(M,-20,1.4);G.mast(M,-14,3,7)});A(M=>{G.ifv(M,18,0);G.mast(M,15,3,5)})},
 dyn:(D,t)=>{const ph=t%16,A=D.gp(-14,3,7.2),B=D.gp(15,3,5.2),mid=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2+4];
 if(ph<4){D.link(A,B,'los',{arc:4,pk:[.35,4]});D.cap('Fuld forbindelse: data synkroniseres løbende mellem enhed og fog-datacenter.')}
-else if(ph<7){D.link(A,B,'los',{arc:4,pk:[.12,1],a:.35+.5*Math.abs(Math.sin(t*7))});D.cap('Forringet: lav båndbredde. Kun de vigtigste meldinger kommer igennem.')}
+else if(ph<7){D.link(A,B,'los',{arc:4,pk:[.12,1],a:.6});D.cap('Forringet: lav båndbredde. Kun de vigtigste meldinger kommer igennem.')}
 else if(ph<12){D.link(A,B,'los',{arc:4,off:true,col:D.red,offA:.7});D.x(mid);D.lab(D.gp(18,0,7),'Lokal kø: '+Math.floor((ph-7)*3)+' meldinger',D.amber,0);D.cap('Afbrudt: køretøjet arbejder videre lokalt og gemmer meldinger i kø.')}
 else{D.link(A,B,'los',{arc:4,pk:[.9,10],hi:true});D.lab(D.gp(18,0,7),'Synkroniserer',D.green,0);D.cap('Forbindelsen er tilbage: køen sendes efter prioritet, og billedet opdateres.')}
 D.lab(D.gp(-20,0,9.5),'Fog-datacenter',D.ink,2);D.lab(D.gp(18,0,4),'Enhed ved fronten',D.ink,3)},
