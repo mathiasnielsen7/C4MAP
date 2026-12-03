@@ -18,6 +18,7 @@ ap.add_argument('--tris', type=int, default=20000)
 ap.add_argument('--tex', type=int, default=512)
 ap.add_argument('--roty', type=float, default=0.0)
 ap.add_argument('--rotx', type=float, default=0.0)
+ap.add_argument('--dropbase', type=float, default=0.0, help='drop flat triangles below this fraction of model height (removes ground plates)')
 a = ap.parse_args()
 
 b = open(a.src, 'rb').read()
@@ -72,6 +73,11 @@ Ry = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 cen = np.array([(allp[:, 0].min() + allp[:, 0].max()) / 2, allp[:, 1].min(), (allp[:, 2].min() + allp[:, 2].max()) / 2])
 for p in prims: p[0] = (p[0] - cen) @ Ry.T
 size = np.ptp(np.vstack([p[0] for p in prims]), axis=0).max()
+if a.dropbase > 0:
+    hgt = np.vstack([p[0] for p in prims])[:, 1].max()
+    for p in prims:
+        tri = p[0][p[2]]; keep = ~(tri[:, :, 1].max(1) < a.dropbase * hgt)
+        p[2] = p[2][keep]
 tot = sum(len(p[2]) for p in prims)
 
 def cluster(pos, uv, idx, cell):
