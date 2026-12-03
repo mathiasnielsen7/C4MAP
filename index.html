@@ -151,7 +151,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 <div class="tools l"><button class="btn" id="full" aria-pressed="false">Fuld</button><button class="btn" id="names" aria-pressed="false">Navne</button></div>
 <div class="tools"><button class="btn" id="zo" aria-label="Zoom ud">−</button><button class="btn" id="zi" aria-label="Zoom ind">+</button><button class="btn" id="fo">Fokus</button><button class="btn" id="fa">Alt</button></div>
 </div>
-<p class="note">Én finger flytter kortet. To fingre zoomer, drejer og vipper (træk dem op eller ned). På computer: træk for at flytte, højreklik og træk for at dreje, scroll for at zoome. Afstandene mellem niveauerne er komprimeret, så alle kan ses på én gang. Kort: Grafenwöhr øvelsesterræn. 3D-model af satellit: "Satellite" af Daan van Leeuwen (Sketchfab), CC BY-NC 4.0. Højdedata: Mapzen Terrarium (AWS Open Data). Luftfoto: Esri World Imagery. Vektordata: © OpenStreetMap-bidragydere (ODbL).</p>
+<p class="note">Én finger flytter kortet. To fingre zoomer, drejer og vipper (træk dem op eller ned). På computer: træk for at flytte, højreklik og træk for at dreje, scroll for at zoome. Afstandene mellem niveauerne er komprimeret, så alle kan ses på én gang. Kort: Grafenwöhr øvelsesterræn. 3D-modeller fra Sketchfab: "Satellite" af Daan van Leeuwen (CC BY-NC 4.0) og "CV90 Mk.IV (Armored Warfare)" af KojfDiscord (CC BY 4.0). Højdedata: Mapzen Terrarium (AWS Open Data). Luftfoto: Esri World Imagery. Vektordata: © OpenStreetMap-bidragydere (ODbL).</p>
 <div id="ovOnly"><div class="row"><div class="lbl">Lag i det digitale kontinuum</div><div class="chips" id="layChips"></div></div>
 <div class="row"><div class="lbl">Domæne</div><div class="chips" id="domChips"></div></div></div>
 <div class="row"><div class="lbl">Miljø</div><div class="chips" id="envChips"></div></div>
@@ -475,8 +475,8 @@ shq:M=>{M.B(0,0,0,6,6,10,K.glass);for(let i=1;i<5;i++)M.B(0,0,i*2,6.15,6.15,.15,
 ohq:M=>{[[-4,-3],[1,-3],[-4,1.5],[1,1.5]].forEach(p=>{M.B(p[0],p[1],0,4,2.6,.9,tent);M.RF(p[0],p[1],.9,4,2.6,1.1,tent)});truck(M,6.5,-3);truck(M,6.5,1.5);mast(M,-7.5,0,9);M.B(-1.5,5.2,0,2.4,1.6,1.4,veh)},
 ddc:M=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){M.B(-3.3+i*6.6,-1.5+j*3,0,6,2.4,2.6,j?cont2:cont);M.B(-3.3+i*6.6,-1.5+j*3,2.6,1.6,1.6,.7,K.grey)}M.B(0,4.6,0,3,2,1.8,veh);M.CY(-7.5,3,0,.3,1.4,K.grey);M.DI(-7.5,3,1.2,1.5,K.white)},
 bde:M=>{truck(M,-3,-2.5);truck(M,3,-2.5);truck(M,0,2.6);M.RF(-3,-2.5,0,6.5,4.5,3,net);mast(M,7,3,10)},
-bn:M=>{tracked(M,-3,-1.6);tracked(M,3,1.6);mast(M,0,-3,8)},
-ifv:M=>{M.B(0,-1,0,4.8,.7,.8,K.dark);M.B(0,1,0,4.8,.7,.8,K.dark);M.B(0,0,.5,4.4,2.3,1,veh);M.EX([[2.2,-1.15],[3,-.6],[3,.6],[2.2,1.15]],.5,.8,veh);M.B(-.3,0,1.5,2.1,1.7,.75,veh);M.B(2.2,0,1.85,2.8,.22,.22,K.dark)},
+bn:M=>{if(GLB.ifv){M.GL('ifv',-3.5,-2.2,0,.75);M.GL('ifv',3.5,2.2,0,.75)}else{tracked(M,-3,-1.6);tracked(M,3,1.6)}mast(M,0,-4.2,8)},
+ifv:M=>{if(GLB.ifv){M.GL('ifv',0,0,0,.85);return}M.B(0,-1,0,4.8,.7,.8,K.dark);M.B(0,1,0,4.8,.7,.8,K.dark);M.B(0,0,.5,4.4,2.3,1,veh);M.EX([[2.2,-1.15],[3,-.6],[3,.6],[2.2,1.15]],.5,.8,veh);M.B(-.3,0,1.5,2.1,1.7,.75,veh);M.B(2.2,0,1.85,2.8,.22,.22,K.dark)},
 sol:M=>{M.T.s=1.6;[[-1,0],[.3,.9],[1,-.7]].forEach(p=>{M.CY(p[0],p[1],0,.24,.95,veh,6);M.CY(p[0],p[1],.95,.17,.3,mix(veh,[0,0,0],.3),6)})},
 uav:M=>{M.T.s=1.6;M.B(0,0,0,.9,.9,.35,K.dark);M.B(0,0,.12,2.8,.16,.12,K.dark);M.B(0,0,.12,.16,2.8,.12,K.dark);[[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].forEach(p=>M.CY(p[0],p[1],.26,.6,.03,[200,205,210],10))},
 ew:M=>{truck(M,0,0);M.CY(-2,0,2.7,.12,8,K.grey,6);M.B(-2,0,9.6,.25,1.5,1.2,K.white);M.B(-2,0,7.6,.25,1,.6,K.white);M.DI(2,0,2.7,1,K.white)},
@@ -496,7 +496,7 @@ const toV3=(x,y,z)=>new THREE.Vector3(x,z,y);
 const facesToGroup=(F,edge=true,gl=[])=>{const pos=[],colr=[];for(const f of F){const p=f.p,c=f.c;for(let i=1;i<p.length-1;i++)for(const q of[p[0],p[i],p[i+1]]){pos.push(q[0],q[2],q[1]);colr.push(c[0]/255,c[1]/255,c[2]/255)}}
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colr,3));g.computeVertexNormals();
 const mat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide});const grp=new THREE.Group(),mesh=new THREE.Mesh(g,mat);grp.add(mesh);
-let em=null;if(edge){em=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:0x96cdd6,transparent:true,opacity:.22}));grp.add(em)}grp.userData={mat,em};for(const q of gl){const src=GLB[q.k];if(!src)continue;const o=src.clone();o.position.set(q.p[0],q.p[2],q.p[1]);o.rotation.y=-q.a;o.scale.setScalar(q.s);grp.add(o)}return grp};
+let em=null;if(edge){em=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:0x96cdd6,transparent:true,opacity:.22}));grp.add(em)}grp.userData={mat,em};grp.userData.gm=[];for(const q of gl){const src=GLB[q.k];if(!src)continue;const o=src.clone();o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiplyScalar(.78);m.material.transparent=true;grp.userData.gm.push(m.material)}});o.position.set(q.p[0],q.p[2],q.p[1]);o.rotation.y=-q.a;o.scale.setScalar(q.s);grp.add(o)}return grp};
 /* minimal GLB loader (glTF 2.0 binary: meshes, node transforms, PBR textures) */
 const GLB={};
 const loadGLB=async url=>{const ab=await(await fetch(url)).arrayBuffer(),dv=new DataView(ab);let off=12,J,BIN;while(off<dv.byteLength){const len=dv.getUint32(off,true),ty=dv.getUint32(off+4,true);if(ty===0x4E4F534A)J=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,off+8,len)));else if(ty===0x004E4942)BIN=ab.slice(off+8,off+8+len);off+=8+len}
@@ -508,10 +508,10 @@ const node=i=>{const nd=J.nodes[i],g=new THREE.Group();if(nd.matrix)g.applyMatri
 if(nd.mesh!==undefined)for(const pr of J.meshes[nd.mesh].primitives){const ge=new THREE.BufferGeometry(),at=pr.attributes;ge.setAttribute('position',acc(at.POSITION));if(at.NORMAL!==undefined)ge.setAttribute('normal',acc(at.NORMAL));if(at.TEXCOORD_0!==undefined)ge.setAttribute('uv',acc(at.TEXCOORD_0));if(pr.indices!==undefined)ge.setIndex(acc(pr.indices));if(at.NORMAL===undefined)ge.computeVertexNormals();g.add(new THREE.Mesh(ge,pr.material!==undefined?mats[pr.material]:new THREE.MeshStandardMaterial()))}
 (nd.children||[]).forEach(c=>g.add(node(c)));return g};
 const root=new THREE.Group();(J.scenes[J.scene||0].nodes||[]).forEach(i=>root.add(node(i)));return root};
-const MODELFILES={sat:'models/satellite.glb'};
+const MODELFILES={sat:'models/satellite.glb',ifv:'models/cv90.glb'};
 const modelsReady=()=>{if(isTopic()){if(TS)buildTopic()}else if(builtEnv)buildWorld();NODEROOT.visible=!isTopic();TOPROOT.visible=isTopic()};
 Object.entries(MODELFILES).forEach(([k,u])=>loadGLB(u).then(o=>{GLB[k]=o;setTimeout(modelsReady,0)}).catch(e=>console.warn('Model',k,e)));
-const setLook=(grp,{sel=false,a=1})=>{const{mat,em}=grp.userData;mat.opacity=a;mat.depthWrite=a>.9;mat.emissive.setHex(sel?0x2e2006:0x000000);if(em){em.material.color.setHex(sel?0xe8b040:0x96cdd6);em.material.opacity=sel?.9:.22*a}};
+const setLook=(grp,{sel=false,a=1})=>{const{mat,em,gm}=grp.userData;if(gm)for(const m of gm){m.opacity=a;m.depthWrite=a>.9;m.emissive.setHex(sel?0x2a1c05:0x000000)}mat.opacity=a;mat.depthWrite=a>.9;mat.emissive.setHex(sel?0x2e2006:0x000000);if(em){em.material.color.setHex(sel?0xe8b040:0x96cdd6);em.material.opacity=sel?.9:.22*a}};
 /* terrain */
 const TEXL=new THREE.TextureLoader();const ORTHO=TEXL.load(G0.ortho,()=>{need=true});ORTHO.anisotropy=4;
 const TU={map:{value:ORTHO},uL:{value:new THREE.Vector3(LDIR[0],LDIR[2],LDIR[1])},uDark:{value:.62},uDesat:{value:.28},uTint:{value:new THREE.Vector3(0,0,0)},uTintA:{value:0},uGrid:{value:0},uHex:{value:4.8},uSq:{value:9.524},uCont:{value:.571},uFront:{value:FRONTX},uLay:{value:0},uZ1:{value:ZB[0]},uZ2:{value:ZB[1]},uFogC:{value:new THREE.Vector3(.02,.035,.043)},uFogN:{value:300},uFogF:{value:900}};
@@ -618,7 +618,7 @@ const tH=(x,y)=>TS?hAt(x+TS.ax,y+TS.ay)-TS.h0+1.2:0;
 const kit=(e,g)=>{const P=PAL[e.id],veh=hex(P.veh),K=MK;const z=g;
 return{K,veh,z,
 truck:(M,x,y)=>{const b=z(x,y);M.B(x,y,b,5,2,.5,K.dark);M.B(x-.9,y,b+.5,3.2,2.2,2.2,veh);M.B(x+1.7,y,b+.5,1.5,2,1.6,veh);M.B(x+2.2,y,b+1.4,.5,1.8,.55,K.glass)},
-ifv:(M,x,y)=>{const b=z(x,y);M.B(x,y-1,b,4.8,.7,.8,K.dark);M.B(x,y+1,b,4.8,.7,.8,K.dark);M.B(x,y,b+.5,4.4,2.3,1,veh);M.B(x-.3,y,b+1.5,2.1,1.7,.75,veh);M.B(x+2.2,y,b+1.85,2.8,.22,.22,K.dark)},
+ifv:(M,x,y)=>{const b=z(x,y);if(GLB.ifv){M.GL('ifv',x,y,b,.75);return}M.B(x,y-1,b,4.8,.7,.8,K.dark);M.B(x,y+1,b,4.8,.7,.8,K.dark);M.B(x,y,b+.5,4.4,2.3,1,veh);M.B(x-.3,y,b+1.5,2.1,1.7,.75,veh);M.B(x+2.2,y,b+1.85,2.8,.22,.22,K.dark)},
 mast:(M,x,y,h)=>{const b=z(x,y);M.CY(x,y,b,.14,h,K.grey,6);M.B(x,y,b+h,.4,1.6,.3,K.grey);M.B(x,y,b+h-1.4,1.2,.3,.4,K.grey)},
 cont:(M,x,y,c)=>{const b=z(x,y);M.B(x,y,b,6,2.4,2.6,c||mix(veh,[0,0,0],.08));M.B(x,y,b+2.6,1.6,1.6,.7,K.grey)},
 bld:(M,x,y,w,d,h,c)=>{const b=z(x,y);M.B(x,y,b,w,d,h,c||K.con);M.B(x,y,b+h,w+.3,d+.3,.25,K.roof)},
