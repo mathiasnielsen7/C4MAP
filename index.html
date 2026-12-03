@@ -241,6 +241,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 <script src="grafdata.js"></script>
 <script>
 {
+const APPV='202612032040';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV&&!sessionStorage.getItem('c4rl'+v)){sessionStorage.setItem('c4rl'+v,'1');location.replace(location.pathname+'?v='+v+location.hash)}}).catch(()=>{})}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st={};try{st=JSON.parse(localStorage.getItem('c4app')||'{}')}catch(e){}
@@ -510,7 +511,7 @@ if(nd.mesh!==undefined)for(const pr of J.meshes[nd.mesh].primitives){const ge=ne
 const root=new THREE.Group();(J.scenes[J.scene||0].nodes||[]).forEach(i=>root.add(node(i)));return root};
 const MODELFILES={sat:'models/satellite.glb',ifv:'models/cv90.glb',truck:'models/truck.glb',cp:'models/m577.glb',uav:'models/drone.glb',jet:'models/fighter.glb',awacs:'models/awacs.glb',dc:'models/datacenter.glb',hq:'models/hq.glb',tent:'models/tent.glb',cont:'models/container.glb',mast:'models/mast.glb',dish:'models/dish.glb',srv:'models/server.glb'};
 const modelsReady=()=>{if(isTopic()){if(TS)buildTopic()}else if(builtEnv)buildWorld();NODEROOT.visible=!isTopic();TOPROOT.visible=isTopic()};
-Object.entries(MODELFILES).forEach(([k,u])=>loadGLB(u).then(o=>{GLB[k]=o;setTimeout(modelsReady,0)}).catch(e=>console.warn('Model',k,e)));
+Object.entries(MODELFILES).forEach(([k,u])=>loadGLB(u+'?v='+APPV).then(o=>{GLB[k]=o;setTimeout(modelsReady,0)}).catch(e=>console.warn('Model',k,e)));
 const setLook=(grp,{sel=false,a=1})=>{const{mat,em,gm}=grp.userData;if(gm)for(const m of gm){m.opacity=a;m.depthWrite=a>.9;m.emissive.setHex(sel?0x2a1c05:0x000000)}mat.opacity=a;mat.depthWrite=a>.9;mat.emissive.setHex(sel?0x2e2006:0x000000);if(em){em.material.color.setHex(sel?0xe8b040:0x96cdd6);em.material.opacity=sel?.9:.22*a}};
 /* terrain */
 const TEXL=new THREE.TextureLoader();const ORTHO=TEXL.load(G0.ortho,()=>{need=true});ORTHO.anisotropy=4;
@@ -582,12 +583,12 @@ const LB=[];let lpr=5;const lab=(p,txt,C,f='600 13px',pr=lpr)=>LB.push([pr,p,txt
 const gcirc=(x,y,r,n=28)=>{const P=[];for(let i=0;i<=n;i++){const a=i/n*6.2832,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;P.push([px,py,hAt(px,py)+.3])}return P};
 /* zone borders */
 c.setLineDash([6,6]);c.lineWidth=1.6;ZB.forEach(x=>{const P=[];for(let y=Y0;y<=Y1;y+=2)P.push([x,y,hAt(x,y)+.4]);c.strokeStyle=rgb(blue,.8);path(P);c.stroke()});c.setLineDash([]);
-[[-72,'Cloud · strategisk'],[-15,'Fog · operativt'],[38,'Edge · taktisk']].forEach(([x,txt])=>lab([x,-92,hAt(x,-92)+3],txt,blue,'700 14px',3));
+[[-72,'Cloud · strategisk'],[-15,'Fog · operativt'],[38,'Edge · taktisk']].forEach(([x,txt])=>lab([x,-92,hAt(x,-92)+3],txt,mix(blue,[120,140,145],.4),'500 11px',3));
 /* front line */
 c.lineWidth=7;c.strokeStyle='rgba(220,40,40,.18)';path(FRONT);c.stroke();c.setLineDash([10,6]);c.lineWidth=2.2;c.strokeStyle='rgba(214,38,38,.95)';path(FRONT);c.stroke();c.setLineDash([]);
 if(FRONT.length)lab([FRONT[2][0]+1,FRONT[2][1],FRONT[2][2]+3],'Frontlinje',[214,38,38],'700 13px',2);
 /* distance dimensions */
-c.lineWidth=1.3;DIMS.forEach(([a,b,txt])=>{const y=Y0-7,z=-1;c.strokeStyle=rgb(ink,.6);path([[a,y,z],[b,y,z]]);c.stroke();path([[a,y-1.6,z],[a,y+1.6,z]]);c.stroke();path([[b,y-1.6,z],[b,y+1.6,z]]);c.stroke();lab([(a+b)/2,y,z+2.2],txt,ink,'600 13px',6)});
+c.lineWidth=1.3;DIMS.forEach(([a,b,txt])=>{const y=Y0-7,z=-1;c.strokeStyle=rgb(ink,.6);path([[a,y,z],[b,y,z]]);c.stroke();path([[a,y-1.6,z],[a,y+1.6,z]]);c.stroke();path([[b,y-1.6,z],[b,y+1.6,z]]);c.stroke();lab([(a+b)/2,y,z+2.2],txt,mix(ink,[0,0,0],.3),'500 10.5px',6)});
 /* domain overlays */
 if(S.dom==='ems'){let i=0;for(const[id,r]of Object.entries(RADIO)){const n=NI[id];if(!active(n))continue;const gx=n.x,gy=n.y,col2=[255,128,64];c.fillStyle=rgb(col2,.08);path(gcirc(gx,gy,r));c.fill();const ph=((t*.45+i*.17)%1);c.strokeStyle=rgb(col2,.7*(1-ph));c.lineWidth=2;path(gcirc(gx,gy,r*ph));c.stroke();c.strokeStyle=rgb(col2,.45);c.lineWidth=1;path(gcirc(gx,gy,r));c.stroke();i++}}
 if(S.dom==='cyber'){const tc=col('--tdl');N.forEach((n,i)=>{const ph=(t*.6+i*.13)%1;c.strokeStyle=rgb(tc,.8*(1-ph));c.lineWidth=2;path(gcirc(n.x,n.y,2+ph*5,18));c.stroke()})}
@@ -598,14 +599,14 @@ c.setLineDash([2,4]);c.lineWidth=1;N.filter(n=>n.z&&n.mt!=='sat').forEach(n=>{c.
 /* selection ring */
 const sn=NI[S.sel];if(sn){const ph=(t*.8)%1,gx=sn.x,gy=sn.y;c.strokeStyle=rgb(acc,.9);c.lineWidth=2.4;path(gcirc(gx,gy,6));c.stroke();c.strokeStyle=rgb(acc,.6*(1-ph));c.lineWidth=2;path(gcirc(gx,gy,6+ph*8));c.stroke()}
 /* place names from the map */
-(G0.places||[]).forEach(([nm,k,x,y])=>lab([x,y,hAt(x,y)+.6],nm,mix(ink,[0,0,0],.25),k==='town'?'600 13px':'500 13px',k==='town'?6:7));
+(G0.places||[]).forEach(([nm,k,x,y])=>lab([x,y,hAt(x,y)+.6],nm,mix(ink,[0,0,0],.35),k==='town'?'500 11px':'400 10.5px',k==='town'?6:7));
 /* tactical symbols */
 const SYMR=[];N.forEach(n=>{n.sym=null});const ord=N.slice().sort((p,q)=>(q.id===S.sel)-(p.id===S.sel));
-for(const n of ord){const on=active(n),tp=prj(n.x,n.y,n.tz);if(!tp)continue;const sd=SYM[n.id],sel=n.id===S.sel,w=38,hg=24;let x=tp[0],y=tp[1]-30,k=0;const hit=()=>SYMR.some(r=>x-w/2-3<r[2]&&x+w/2+3>r[0]&&y-hg/2-13<r[3]&&y+hg/2+3>r[1]);while(k<2&&hit()){y-=15;k++}if(y<22||y>H-8||x<-30||x>W+30)continue;if(!sel&&hit()){c.globalAlpha=on?.9:.25;c.fillStyle=rgb(blue);c.beginPath();c.arc(tp[0],tp[1]-3,3.5,0,6.2832);c.fill();c.globalAlpha=1;if(on)n.sym=[tp[0],tp[1]-3];continue}
-const fr=sel?acc:blue;c.globalAlpha=on?1:.22;c.strokeStyle=rgb(fr,.55);c.lineWidth=1;c.beginPath();c.moveTo(tp[0],tp[1]);c.lineTo(x,y+hg/2);c.stroke();
-symShape(c,sd[0],x,y,w,hg);c.fillStyle='rgba(7,18,23,.92)';c.fill();c.lineWidth=sel?2.2:1.5;c.strokeStyle=rgb(fr);c.stroke();if(sd[0]==='inst'){c.fillStyle=rgb(fr);c.fillRect(x-6,y-hg/2-4,12,4)}
-c.textAlign='center';c.textBaseline='middle';c.font='700 13px "Barlow Condensed",sans-serif';c.fillStyle=rgb(sel?acc:ink);c.fillText(sd[1],x,y+(sd[0]==='air'||sd[0]==='space'?3:1));if(sd[2]){c.font='700 12px "Barlow Condensed",sans-serif';c.fillStyle=rgb(fr);c.fillText(sd[2],x,y-hg/2-(sd[0]==='inst'?10:7))}c.textBaseline='alphabetic';c.globalAlpha=1;
-if(on){n.sym=[x,y];if(S.names||sel)LB.push([sel?0:4,null,n.s,sel?acc:ink,sel?'700 14px':'600 13px',[x,y+hg/2+17]])}SYMR.push([x-w/2,y-hg/2-14,x+w/2,y+hg/2])}
+for(const n of ord){const on=active(n),tp=prj(n.x,n.y,n.tz);if(!tp)continue;const sd=SYM[n.id],sel=n.id===S.sel,w=27,hg=15;let x=tp[0],y=tp[1]-20,k=0;const hit=()=>SYMR.some(r=>x-w/2-2<r[2]&&x+w/2+2>r[0]&&y-hg/2-9<r[3]&&y+hg/2+2>r[1]);while(k<2&&hit()){y-=11;k++}if(y<22||y>H-8||x<-30||x>W+30)continue;if(!sel&&hit()){c.globalAlpha=on?.9:.25;c.fillStyle=rgb(blue);c.beginPath();c.arc(tp[0],tp[1]-3,3.5,0,6.2832);c.fill();c.globalAlpha=1;if(on)n.sym=[tp[0],tp[1]-3];continue}
+const fr=sel?acc:mix(blue,[150,165,170],.35);c.globalAlpha=on?.92:.2;c.strokeStyle=rgb(fr,.35);c.lineWidth=.8;c.beginPath();c.moveTo(tp[0],tp[1]);c.lineTo(x,y+hg/2);c.stroke();
+symShape(c,sd[0],x,y,w,hg);c.fillStyle='rgba(6,14,18,.78)';c.fill();c.lineWidth=sel?1.6:1;c.strokeStyle=rgb(fr,sel?1:.85);c.stroke();if(sd[0]==='inst'){c.fillStyle=rgb(fr);c.fillRect(x-4,y-hg/2-2.5,8,2.5)}
+c.textAlign='center';c.textBaseline='middle';c.font='600 9.5px "IBM Plex Mono",ui-monospace,monospace';c.fillStyle=rgb(sel?acc:mix(ink,[0,0,0],.12));c.fillText(sd[1],x,y+(sd[0]==='air'||sd[0]==='space'?2:.5));if(sd[2]){c.font='600 8.5px "IBM Plex Mono",ui-monospace,monospace';c.fillStyle=rgb(fr,.9);c.fillText(sd[2],x,y-hg/2-(sd[0]==='inst'?7:5))}c.textBaseline='alphabetic';c.globalAlpha=1;
+if(on){n.sym=[x,y];if(S.names||sel)LB.push([sel?0:4,null,n.s,sel?acc:mix(ink,[0,0,0],.2),sel?'600 11px':'500 10.5px',[x,y+hg/2+12]])}SYMR.push([x-w/2,y-hg/2-14,x+w/2,y+hg/2])}
 LB.sort((a,b)=>a[0]-b[0]);const placed=SYMR.slice();c.textAlign='center';for(const[pr,p,txt,C,f,sc]of LB){const s=sc||prj(p[0],p[1],p[2]);if(!s||s[0]<-40||s[0]>W+40||s[1]<14||s[1]>H-6)continue;c.font=f+' Barlow,system-ui,sans-serif';const w=c.measureText(txt).width+8,r=[s[0]-w/2,s[1]-15,s[0]+w/2,s[1]+4];if(pr>0&&placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;placed.push(r);c.lineWidth=4;c.strokeStyle=rgb(bg,.92);c.strokeText(txt,s[0],s[1]);c.fillStyle=rgb(C);c.fillText(txt,s[0],s[1])}};
 const drawScene=()=>{need=true};
 /* signal links: tactical C2 overlay (thin muted lines, gliding chevrons, status) */
@@ -660,8 +661,8 @@ const TOPS=[
 {id:'mesh',n:'Mesh-netværk (MANET)',d:'Radioer der sender videre for hinanden og heler sig selv',k:'manet mesh ad hoc radio netværk selvhelende hop routing',b:[-34,34,-22,22,6],yaw:-.45,pitch:.85,h:(x,y)=>(fbm(x*.07,y*.07,4)-.45)*3.2,
 build:(A,G)=>{MESHN.forEach((p,i)=>A(M=>G.ifv(M,p[0],p[1]),'n'+i))},
 dyn:(D,t)=>{const ph=t%14,dead=ph>5&&ph<11?MESHD:-1;MESHN.forEach((p,i)=>{D.m['n'+i].a=i===dead?.3:1});
-for(const[i,j]of MESHA){const A=D.gp(...MESHN[i],2.4),B=D.gp(...MESHN[j],2.4);D.link(A,B,'mesh',i!==dead&&j!==dead?{arc:2,pk:[.2,1]}:{arc:2,off:true})}
-const r=bfs(MESHN.length,MESHA,0,7,dead);for(let k=0;k<r.length-1;k++)D.link(D.gp(...MESHN[r[k]],2.4),D.gp(...MESHN[r[k+1]],2.4),'mesh',{arc:2,col:D.acc,hi:true,dir:1,pk:[.55,2]});
+for(const[i,j]of MESHA){const A=D.gp(...MESHN[i],2.4),B=D.gp(...MESHN[j],2.4);D.link(A,B,'mesh',i!==dead&&j!==dead?{arc:2,pk:[.2,1],a:.96}:{arc:2,off:true})}
+const r=bfs(MESHN.length,MESHA,0,7,dead);for(let k=0;k<r.length-1;k++)D.link(D.gp(...MESHN[r[k]],2.4),D.gp(...MESHN[r[k+1]],2.4),'mesh',{arc:2,col:[70,205,225],hi:true,dir:1,pk:[.55,2]});
 D.lab(D.gp(...MESHN[0],5.5),'Afsender',D.ink,1);D.lab(D.gp(...MESHN[7],5.5),'Modtager',D.ink,1);
 if(dead>=0){D.ring(...MESHN[dead],4,D.red);D.lab(D.gp(...MESHN[dead],5.5),'Ude af drift',D.red,0)}
 D.cap(ph<5?'En melding hopper fra køretøj til køretøj, indtil den når modtageren.':ph<11?'Et køretøj falder ud. Nettet finder selv en ny vej, uden at nogen griber ind.':'Køretøjet er tilbage og indgår automatisk i nettet igen.')},
