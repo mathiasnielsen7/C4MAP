@@ -129,10 +129,14 @@ for p in out:
             img.thumbnail((a.tex, a.tex), Image.LANCZOS)
             if a.colorize:
                 cc = [int(a.colorize.lstrip('#')[k:k+2], 16) for k in (0, 2, 4)]; g = np.asarray(img.convert('L'), float) / 255
-                img = Image.fromarray(np.clip(np.stack([g * cc[k] * 1.7 for k in range(3)], -1), 0, 255).astype(np.uint8))
+                g = 0.55 + 0.45 * g / max(g.mean(), 1e-3)  # keep detail, same average tone for every model
+                img = Image.fromarray(np.clip(np.stack([g * cc[k] for k in range(3)], -1), 0, 255).astype(np.uint8))
             bb = io.BytesIO(); img.save(bb, 'JPEG', quality=80)
             images.append({'bufferView': add_view(bb.getvalue()), 'mimeType': 'image/jpeg'}); textures.append({'source': len(images) - 1, 'sampler': 0}); tex_map[ti] = len(textures) - 1
         mm['pbrMetallicRoughness']['baseColorTexture'] = {'index': tex_map[ti]}
+    if a.colorize:
+        cc = [int(a.colorize.lstrip('#')[k:k+2], 16) / 255 for k in (0, 2, 4)]
+        mm['pbrMetallicRoughness']['baseColorFactor'] = [1, 1, 1, 1] if ti is not None else cc + [1]
     mats.append(mm); mat_map[m] = len(mats) - 1
 prims_out = []; n_tris = 0
 for pos, uv, t, m in out:
