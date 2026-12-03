@@ -18,6 +18,9 @@ ap.add_argument('--tris', type=int, default=20000)
 ap.add_argument('--tex', type=int, default=512)
 ap.add_argument('--roty', type=float, default=0.0)
 ap.add_argument('--rotx', type=float, default=0.0)
+ap.add_argument('--sx', type=float, default=1.0)
+ap.add_argument('--sz', type=float, default=1.0)
+ap.add_argument('--colorize', default='', help='recolour textures to this hex colour (keeps light/dark detail)')
 ap.add_argument('--dropbase', type=float, default=0.0, help='drop flat triangles below this fraction of model height (removes ground plates)')
 a = ap.parse_args()
 
@@ -66,13 +69,13 @@ for r in J['scenes'][J.get('scene', 0)]['nodes']: walk(r, np.eye(4))
 
 tx = math.radians(a.rotx); cx_, sx_ = math.cos(tx), math.sin(tx)
 Rx = np.array([[1, 0, 0], [0, cx_, -sx_], [0, sx_, cx_]])
-for p in prims: p[0] = p[0] @ Rx.T
-allp = np.vstack([p[0] for p in prims])
+for p in prims: p[0] = (p[0] @ Rx.T) * np.array([a.sx, 1.0, a.sz])
+allp = np.vstack([p[0][np.unique(p[2])] for p in prims if len(p[2])])
 th = math.radians(a.roty); c, s = math.cos(th), math.sin(th)
 Ry = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 cen = np.array([(allp[:, 0].min() + allp[:, 0].max()) / 2, allp[:, 1].min(), (allp[:, 2].min() + allp[:, 2].max()) / 2])
 for p in prims: p[0] = (p[0] - cen) @ Ry.T
-size = np.ptp(np.vstack([p[0] for p in prims]), axis=0).max()
+size = np.ptp(np.vstack([p[0][np.unique(p[2])] for p in prims if len(p[2])]), axis=0).max()
 if a.dropbase > 0:
     hgt = np.vstack([p[0] for p in prims])[:, 1].max()
     for p in prims:
@@ -123,7 +126,11 @@ for p in out:
         if ti not in tex_map:
             im = J['images'][J['textures'][ti]['source']]; v = J['bufferViews'][im['bufferView']]
             img = Image.open(io.BytesIO(BIN[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])).convert('RGB')
-            img.thumbnail((a.tex, a.tex), Image.LANCZOS); bb = io.BytesIO(); img.save(bb, 'JPEG', quality=80)
+            img.thumbnail((a.tex, a.tex), Image.LANCZOS)
+            if a.colorize:
+                cc = [int(a.colorize.lstrip('#')[k:k+2], 16) for k in (0, 2, 4)]; g = np.asarray(img.convert('L'), float) / 255
+                img = Image.fromarray(np.clip(np.stack([g * cc[k] * 1.7 for k in range(3)], -1), 0, 255).astype(np.uint8))
+            bb = io.BytesIO(); img.save(bb, 'JPEG', quality=80)
             images.append({'bufferView': add_view(bb.getvalue()), 'mimeType': 'image/jpeg'}); textures.append({'source': len(images) - 1, 'sampler': 0}); tex_map[ti] = len(textures) - 1
         mm['pbrMetallicRoughness']['baseColorTexture'] = {'index': tex_map[ti]}
     mats.append(mm); mat_map[m] = len(mats) - 1
@@ -144,5 +151,5 @@ js = json.dumps(G, separators=(',', ':')).encode()
 while len(js) % 4: js += b' '
 glb = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bin_out)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(bin_out), 0x004E4942) + bytes(bin_out)
 open(a.dst, 'wb').write(glb)
-ext = np.ptp(np.vstack([p[0] for p in out]), axis=0)
+ext = np.ptp(np.vstack([p[0][np.unique(p[2])] for p in out if len(p[2])]), axis=0)
 print(f'tris {tot} -> {n_tris}, size {len(b)/1e6:.1f} MB -> {len(glb)/1e6:.2f} MB, extent x{ext[0]:.2f} y{ext[1]:.2f} z{ext[2]:.2f}')
