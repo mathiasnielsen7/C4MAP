@@ -17,6 +17,7 @@ ap.add_argument('src'); ap.add_argument('dst')
 ap.add_argument('--tris', type=int, default=20000)
 ap.add_argument('--tex', type=int, default=512)
 ap.add_argument('--roty', type=float, default=0.0)
+ap.add_argument('--rotx', type=float, default=0.0)
 a = ap.parse_args()
 
 b = open(a.src, 'rb').read()
@@ -62,6 +63,9 @@ def walk(i, P):
     for c in nd.get('children', []): walk(c, M)
 for r in J['scenes'][J.get('scene', 0)]['nodes']: walk(r, np.eye(4))
 
+tx = math.radians(a.rotx); cx_, sx_ = math.cos(tx), math.sin(tx)
+Rx = np.array([[1, 0, 0], [0, cx_, -sx_], [0, sx_, cx_]])
+for p in prims: p[0] = p[0] @ Rx.T
 allp = np.vstack([p[0] for p in prims])
 th = math.radians(a.roty); c, s = math.cos(th), math.sin(th)
 Ry = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
