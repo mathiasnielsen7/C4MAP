@@ -28,7 +28,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .ban{background:#0d5c31;color:#fff;text-align:center;font:600 13px/1.25 Barlow,sans-serif;padding:6px 16px;padding-top:max(6px,env(safe-area-inset-top))}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{min-height:54px;border:0;background:none;color:var(--mut);font:600 15px/1.1 'Barlow Condensed',sans-serif;cursor:pointer;border-top:3px solid transparent}
 nav button[aria-current=true]{color:var(--ink);border-top-color:var(--acc)}
 nav button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -130,12 +130,46 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 th{font-weight:600;color:var(--mut);font-size:13px}
 .scroll{overflow-x:auto}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
+.dcard{border:1px solid color-mix(in srgb,var(--acc) 60%,var(--line));background:color-mix(in srgb,var(--acc) 7%,var(--panel));border-radius:14px;padding:14px 16px;margin-top:16px}
+.dcard h3{margin:0 0 4px;color:var(--acc);font:700 19px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+.dcard ol{padding-left:1.3em;margin:6px 0 0}
+.case{border-left:4px solid var(--blue);padding:10px 14px;margin-top:14px;background:color-mix(in srgb,var(--blue) 8%,transparent);border-radius:0 10px 10px 0}
+.case small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.go{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.stat{display:inline-block;font-size:13px;padding:2px 9px;border-radius:6px;margin:2px 4px 2px 0;font-weight:600}
+.stat.cut{background:rgba(214,38,38,.22);color:#ff8a80}.stat.lim{background:rgba(226,150,30,.2);color:#ffc266}.stat.dead{background:rgba(120,120,120,.25)}
+#intro{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,9,.72);backdrop-filter:blur(3px)}
+#intro[hidden]{display:none}
+#intro .box{position:relative;width:min(640px,100%);max-height:calc(100svh - 32px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#intro h2{margin:0 44px 6px 0;font-size:clamp(26px,6vw,34px)}
+#intro .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:400 26px/1 Barlow,sans-serif;cursor:pointer}
+#intro .x:focus-visible,#intro .go1:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#intro dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:12px 0}
+#intro dt{font-weight:600}#intro dd{margin:0;color:var(--mut)}
+#intro .go1{margin-top:8px;min-height:48px;padding:0 20px;border-radius:10px;border:0;background:var(--acc);color:#111;font:700 17px Barlow,sans-serif;cursor:pointer}
+@media(max-width:480px){#intro dl{grid-template-columns:minmax(0,1fr)}#intro dd{margin-bottom:6px}}
 @media(min-width:900px){.sc{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}.sc .fig{height:min(74vh,680px);position:sticky;top:12px}.sc .card:first-child{margin-top:0}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
 </style>
 </head>
 <body>
 <div class="ban">UKLASSIFICERET · generisk oversigt bygget på åbne kilder</div>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introT"><div class="box">
+<button class="x" id="introX" aria-label="Luk introduktionen">×</button>
+<h2 id="introT">Velkommen til C4MAP</h2>
+<p class="lead" style="margin-bottom:8px">Et digitalt kort over kamppladsens tekniske fundament: netværk, data, software, strøm og sikkerhed, fra NATO’s faste datacentre til soldaten ved fronten.</p>
+<p><b>Formålet</b> er at give chefer og ledelse en fælles forståelse af de tekniske C4-elementer, så de kan stille de rigtige spørgsmål og træffe bedre beslutninger om udviklingen af fremtidens kampplads. Hvert emne slutter med et beslutningskort med de spørgsmål, en chef bør have svar på.</p>
+<dl>
+<dt>3D-kort</dt><dd>Hele kamppladsen på ét kort, animerede emner og "Hvad hvis", hvor du slår forbindelser ud og ser, hvad der stadig virker.</dd>
+<dt>Lag</dt><dd>Fra strøm og køl til beslutning, og hvor fx BMS sidder.</dd>
+<dt>Niveauer</dt><dd>Cloud, fog og edge fra strategisk til taktisk niveau, PACE og FMN.</dd>
+<dt>Miljø</dt><dd>Hvad klima og domæne betyder for strøm, køling og brændstof.</dd>
+<dt>Ledelse</dt><dd>Data, software, cyber, mennesker, forankring og DIC4E.</dd>
+<dt>Ordbog</dt><dd>Forkortelser og begreber fra NATO og det danske forsvar.</dd>
+</dl>
+<p class="note" style="margin-top:0">Uklassificeret og generisk. Indholdet bygger på åbne kilder, og tal er illustrative størrelsesordener.</p>
+<button class="go1" id="introGo">Kom i gang</button>
+</div></div>
 <main id="main">
 
 <section class="view" id="v-scene">
@@ -153,7 +187,8 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 </div>
 <p class="note">Én finger flytter kortet. To fingre zoomer, drejer og vipper (træk dem op eller ned). På computer: træk for at flytte, højreklik og træk for at dreje, scroll for at zoome. Afstandene mellem niveauerne er komprimeret, så alle kan ses på én gang. Kort: Grafenwöhr øvelsesterræn. 3D-modeller fra Sketchfab: "Satellite" af Daan van Leeuwen (CC BY-NC 4.0) "CV90 Mk.IV (Armored Warfare)" af KojfDiscord (CC BY 4.0) "Kamaz_4310" af trystyrobot (CC BY 4.0) "M577 command vehicle" af 42manako (CC BY-NC 4.0) "BigRock VR Drone" af andrea.notarstefano (CC BY 4.0) "F35" af yusuffahriev (CC BY-NC 4.0) "Boeing E-3A Sentry AWACS" af Muhamad Mirza Arrafi (CC BY 4.0) "Storage Facility" af SolAir_Solutions (CC BY 4.0) "Futuristic Building" af 3DHaupt (CC BY-NC 4.0) "Military Tent" af dark-minaz (CC BY 4.0) "20-foot shipping container" af Alex human (CC BY 4.0) "Antennae - Halo 3 Remake" af Glitch5970 (CC BY 4.0) "Half-Life 2 Beta Satellite Dish" af noiq998 (CC BY 4.0) og "Server V2 +console" af FlevasGR (CC BY 4.0). Højdedata: Mapzen Terrarium (AWS Open Data). Luftfoto: Esri World Imagery. Vektordata: © OpenStreetMap-bidragydere (ODbL).</p>
 <div id="ovOnly"><div class="row"><div class="lbl">Lag i det digitale kontinuum</div><div class="chips" id="layChips"></div></div>
-<div class="row"><div class="lbl">Domæne</div><div class="chips" id="domChips"></div></div></div>
+<div class="row"><div class="lbl">Domæne</div><div class="chips" id="domChips"></div></div>
+<div class="row"><div class="lbl">Hvad hvis? Slå noget ud og se, hvad der stadig virker</div><div class="chips" id="scnChips"></div></div></div>
 <div class="row"><div class="lbl">Miljø</div><div class="chips" id="envChips"></div></div>
 </div>
 <div id="side"></div>
@@ -176,6 +211,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 <h2>Fra C2 til C5ISR</h2>
 <p>Bogstaverne lægger teknologi oven på den samme kerne: chefens beslutning og autoritet.</p>
 <div class="ladder" id="ladder"></div>
+<div id="dLag"></div>
 </div>
 </section>
 
@@ -192,6 +228,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 <p class="note">Eksemplet er generisk. Den konkrete PACE-plan afhænger af mission, terræn og trussel.</p>
 <h2>Det binder nationerne sammen</h2>
 <p><b>NATO Digital Backbone</b> er alliancens rygrad, der skal forbinde NATO's egne systemer med nationernes netværk på tværs af domænerne og fra strategisk til taktisk niveau. <b>Federated Mission Networking (FMN)</b> er rammen for, hvordan nationer på forhånd aftaler standarder og procedurer, så deres systemer kan kobles i ét missionsnetværk fra "dag nul". Erfaringerne fra Afghanistan Mission Network ligger bag.</p>
+<div id="dNiv"></div>
 </div>
 </section>
 
@@ -218,6 +255,16 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 <p>NATO arbejder med fem operative domæner: land, maritim, luft, rum og cyberspace. Det elektromagnetiske spektrum behandles som et operationsmiljø, der går på tværs af dem alle.</p>
 <div class="chips" id="domChips2"></div>
 <div class="card" id="domCard"></div>
+<div id="dEnv"></div>
+</div>
+</section>
+
+<section class="view" id="v-led">
+<div class="wrap">
+<h1>Det chefen skal tage stilling til</h1>
+<p class="lead">Teknologien er kun halvdelen. De store valg om fremtidens kampplads handler om data, software, sikkerhed og mennesker. Vælg et tema.</p>
+<div class="chips" id="ledChips"></div>
+<div id="ledBody"></div>
 </div>
 </section>
 
@@ -229,24 +276,25 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 <dl class="gl" id="gl"></dl>
 <p class="note" id="none" hidden>Ingen begreber matcher søgningen.</p>
 <h2>Om appen</h2>
+<p><button class="chip" id="introOpen">Vis introduktionen igen</button></p>
 <p>Uklassificeret og generisk. Indholdet bygger på åbne kilder som NATO's offentlige tekster om Digital Backbone og Federated Mission Networking samt almindelig ingeniørviden om datacentre, strøm og køling. Appen tager ikke udgangspunkt i et bestemt lands systemer. Tal for effekt, båndbredde og forsinkelse er illustrative størrelsesordener.</p>
 </div>
 </section>
 </main>
 <nav id="nav">
-<button data-v="scene">3D-kort</button><button data-v="lag">Lag</button><button data-v="niv">Niveauer</button><button data-v="env">Miljø</button><button data-v="ord">Ordbog</button>
+<button data-v="scene">3D-kort</button><button data-v="lag">Lag</button><button data-v="niv">Niveauer</button><button data-v="env">Miljø</button><button data-v="led">Ledelse</button><button data-v="ord">Ordbog</button>
 </nav>
 
 <script src="three.min.js"></script>
 <script src="grafdata.js"></script>
 <script>
 {
-const APPV='20261203204503';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV&&!sessionStorage.getItem('c4rl'+v)){sessionStorage.setItem('c4rl'+v,'1');location.replace(location.pathname+'?v='+v+location.hash)}}).catch(()=>{})}catch(e){}
+const APPV='20261204113000';try{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV&&!sessionStorage.getItem('c4rl'+v)){sessionStorage.setItem('c4rl'+v,'1');location.replace(location.pathname+'?v='+v+location.hash)}}).catch(()=>{})}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st={};try{st=JSON.parse(localStorage.getItem('c4app')||'{}')}catch(e){}
-const S=Object.assign({grid:'hex',topic:'overblik',th:0,env:'temp',dom:'all',lay:'all',sel:'ddc',it:62,layer:5,names:innerWidth>=700},st);
-const save=()=>{try{localStorage.setItem('c4app',JSON.stringify({env:S.env,dom:S.dom,lay:S.lay,sel:S.sel,it:S.it,layer:S.layer,names:S.names,grid:S.grid}))}catch(e){}};
+const S=Object.assign({grid:'hex',topic:'overblik',th:0,env:'temp',dom:'all',lay:'all',sel:'ddc',it:62,layer:5,names:innerWidth>=700,led:'data',nsys:12},st);S.scn='normal';
+const save=()=>{try{localStorage.setItem('c4app',JSON.stringify({env:S.env,dom:S.dom,lay:S.lay,sel:S.sel,it:S.it,layer:S.layer,names:S.names,grid:S.grid,led:S.led,nsys:S.nsys}))}catch(e){}};
 
 const ENV=[
 {id:'temp',n:'Tempereret',t:'-10 til 30 °C',d:25,k:4,heat:0,gen:1,land:'#86a86e',pr:'tree',r:'Det "normale" miljø, som meget udstyr er designet til.',p:['Køling: frikøling med udeluft store dele af året.','Regn og mudder: tætte kasser (IP65) og tørre shelters.','Skov og vegetation dæmper radio på høje frekvenser.','Moderat brændstofforbrug.']},
@@ -340,7 +388,7 @@ const LAY=[
 {n:'Hardware',f:'Hardware',t:'Fysiske enheder: servere, lagring, routere, radioer, kryptoenheder, skærme og håndholdte enheder.',m:'Ruggediseret efter militære miljøstandarder. Altid et kompromis mellem ydeevne og SWaP.'},
 {n:'Netværk',f:'Netværk og transport',t:'Får bits fra A til B: fiber, radiolinks, taktisk radio, SATCOM og mesh. IP-routing binder det sammen.',m:'Båndbredden svinger fra gigabit til få kilobit, og forbindelser forsvinder.'},
 {n:'Platform',f:'Platform',t:'Gør hardware fleksibel med virtualisering, containere og orkestrering, så de samme apps kan køre i cloud, fog og edge.',m:'Skal kunne køre afkoblet og synkronisere, når forbindelsen kommer igen.'},
-{n:'Kernetjenester',f:'Kernetjenester',t:'Fælles tjenester, som alle bruger: identitet og adgang, katalog, navneopslag, tid, beskedtjenester og sikkerhed.',m:'I et missionsnetværk aftales de på tværs af nationer, fx i FMN-specifikationerne.'},
+{n:'Kernetjenester',f:'Kernetjenester',t:'Fælles tjenester, som alle bruger: identitet og adgang, katalog, navneopslag, tid, beskedtjenester og sikkerhed.',m:'I et missionsnetværk aftales de på tværs af nationer, fx i FMN-specifikationerne. Udsendte hovedkvarterer får dem gennem en forankring (anchor) i NATO’s faste net.'},
 {n:'Applikationer',f:'Applikationer',t:'Det, brugerne arbejder i: BMS, C2-systemer, ildstøtte, efterretning, logistik, luft- og sømilitære systemer.',m:'Systemerne skal tale samme sprog: fælles standarder for meldinger, symboler og dataformater.'},
 {n:'Data',f:'Data',t:'Positioner, meldinger, sensordata og planer. Her bygges det fælles operationsbillede.',m:'Data-centric security: beskyttelsen følger data, ikke netværket.'},
 {n:'Beslutning',f:'Bruger og beslutning',t:'Chefen, staben og soldaten. Hele stakken findes for at give hurtigere og bedre beslutninger end modstanderens.',m:'For meget information er lige så farligt som for lidt.'}];
@@ -375,7 +423,7 @@ const GL=[
 ['Multi-Domain Operations (MDO)','Operationer, der koordinerer effekter på tværs af land, sø, luft, rum og cyberspace samtidigt. Kræver fælles data.'],
 ['Fælles operationsbillede','På engelsk Common Operational Picture (COP): det delte billede af egne, fjendtlige og neutrale enheder.'],
 ['Data-centric security','Sikkerhed, der følger data (mærkning, kryptering, adgangsregler) i stedet for kun at beskytte netværkets kant.'],
-['Zero trust','Princippet om at ingen bruger eller enhed er betroet på forhånd; alt skal verificeres hver gang.'],
+['Zero trust (ZTA)','Princippet om at ingen bruger eller enhed er betroet på forhånd; alt skal verificeres hver gang.'],
 ['Klassifikationsdomæne','Et netværk godkendt til et bestemt klassifikationsniveau. Forskellige niveauer holdes adskilt.'],
 ['Cross-domain solution (CDS)','Godkendt løsning, der kontrolleret flytter data mellem netværk med forskellig klassifikation.'],
 ['Virtualisering','Mange "virtuelle" servere kører på samme fysiske server. Giver bedre udnyttelse og hurtigere genetablering.'],
@@ -398,6 +446,122 @@ const GL=[
 ['End User Device (EUD)','Brugerens enhed: tablet, smartphone eller terminal.'],
 ['Sensor-to-shooter','Kæden fra en sensor opdager et mål, til en effektor kan handle. Digital infrastruktur skal gøre den kort.']];
 
+GL.push(
+['Fælles datalag (data fabric)','Et lag, der samler data fra mange kilder i fælles formater, så alle systemer kan bruge dem uden en særlig integration for hver kombination.'],
+['Dataejerskab','Hvem der ejer data og bestemmer, hvem der må se og bruge dem. Vigtigt, når nationer deler data i et fælles datalag.'],
+['Åben arkitektur','Systemer bygget med offentlige, veldokumenterede grænseflader, så nye dele og leverandører kan kobles på.'],
+['Leverandørbinding (vendor lock-in)','Når man ikke kan skifte leverandør uden at skifte hele systemet, fordi data, formater eller grænseflader ejes af leverandøren.'],
+['DevSecOps','Måde at udvikle software på, hvor udvikling, sikkerhed og drift arbejder sammen, så rettelser og nye funktioner kan nå ud hurtigt og sikkert.'],
+['Løbende akkreditering','Sikkerhedsgodkendelse, der sker løbende og delvist automatiseret, i stedet for én gang ved levering.'],
+['Forsyningskædesikkerhed','Kontrol med, hvor komponenter og software kommer fra, så der ikke er skjulte svagheder eller bagdøre.'],
+['Degraded mode','Drift med færre midler end normalt, fx uden GNSS, SATCOM eller et C2-system. Bør øves bevidst.'],
+['Eastern Flank Deterrence Initiative (EFDI)','Initiativ ledet af US Army Europe and Africa sammen med allierede langs NATO’s østflanke. Sensorer og kommandostationer fra mange nationer kobles til ét fælles datalag. Se fanen Ledelse.'],
+['Deployable CIS (DCIS)','NATO’s deployerbare kommunikations- og informationssystemer, der bringer NATO’s tjenester fra det faste net ud til udsendte hovedkvarterer.'],
+['DPoP (Deployable Point of Presence)','Den udsendte netværksnode ved et hovedkvarter, der forbinder sig til et anker i NATO’s faste net.'],
+['Mission Anchor Function (MAF)','Ankerpunktet, der forbinder NATO’s deployerbare systemer med det faste net og kommandostrukturen. Se fanen Ledelse.'],
+['Deployable Anchor Function (DAF)','Forankring af deployerbare systemer i NATO’s faste net. I åbne kilder beskrives funktionen som Mission Anchor Function (MAF). Se fanen Ledelse.'],
+['DIC4E (Danish Integrated C4 Environment)','Danmarks integrerede C4-miljø, som BMS og CDS bygger på. Demonstreret af FMI og Hæren i Oksbøl i november 2025. Se fanen Ledelse.'],
+['NCISG','NATO Communication and Information Systems Group: NATO’s signalbataljoner, der stiller deployerbare CIS-moduler op og driver dem.'],
+['NCIA','NATO Communications and Information Agency: NATO’s agentur, der anskaffer, udvikler og driver NATO’s C3- og IT-kapaciteter, herunder cyberforsvar.'],
+['FMN Spiral','FMN-specifikationerne udgives i "spiraler", dvs. versioner. Hver spiral beskriver de tjenester, standarder og procedurer, nationerne skal kunne for at kobles på et missionsnetværk.'],
+['MPE (Mission Partner Environment)','Det miljø, hvor NATO og partnere deler information i en mission. FMN er rammen for, hvordan et MPE bygges og kobles sammen.'],
+['PCN (Protected Core Network)','Princip for et beskyttet kernenet, hvor transporten er adskilt fra de klassificerede net ovenpå, så flere net kan dele den samme fysiske forbindelse.'],
+['NAFv4','NATO Architecture Framework version 4: NATO’s metode til at beskrive arkitektur, fx hvordan systemer, tjenester og organisationer hænger sammen.'],
+['CIS CONOPS','Koncept for, hvordan kommunikations- og informationssystemer (CIS) skal understøtte en operation. NATO’s doktrin for CIS står i AJP-6.'],
+['CNR (Combat Net Radio)','Taktiske radionet til tale og data på HF, VHF og UHF mellem enheder i felten.'],
+['ESSOR','European Secure Software defined Radio: europæisk samarbejde om softwaredefineret radio. Dets højhastighedsbølgeform blev i 2023 godkendt i NATO som STANAG 5651 (HDRWF).'],
+['NBWF','NATO Narrowband Waveform: fælles NATO-bølgeform til tale og data på VHF og UHF (30-500 MHz), bygget som mesh. Beskrevet i STANAG 5630-5633.'],
+['STANAG 5066','NATO-standard for dataoverførsel over HF-radio, fx e-mail og meldinger over lange afstande uden satellit.'],
+['Link 16 og Link 22','Taktiske datalinks. Link 16 deler spor og billeder mellem fly, skibe og land i næsten realtid og er svær at forstyrre. Link 22 er den maritime afløser for Link 11 og kan nå ud over horisonten.'],
+['VMF (Variable Message Format)','Kompakt beskedformat til taktiske meldinger over radio med lav båndbredde (MIL-STD-6017).'],
+['EMSO','Electromagnetic Spectrum Operations: militære aktiviteter, der udnytter, styrer og beskytter det elektromagnetiske spektrum, herunder EW og spektrumstyring.'],
+['ESM, ECM og EPM','Elektronisk krigsførelses tre dele: ESM lytter og pejler, ECM forstyrrer og vildleder, og EPM beskytter egne systemer mod modstanderens EW.'],
+['PNT og M-kode','PNT er position, navigation og tid. M-kode er det militære GPS-signal, der er mere modstandsdygtigt over for forstyrrelse og forfalskning.'],
+['RAP og RMP','Recognized Air Picture og Recognized Maritime Picture: det fælles, vurderede billede af henholdsvis luftrummet og havet.'],
+['JISR','Joint Intelligence, Surveillance and Reconnaissance: NATO’s samlede proces for at indsamle, behandle og dele efterretning fra sensorer på tværs af domæner.'],
+['ISTAR','Intelligence, Surveillance, Target Acquisition and Reconnaissance: sensorer og kapaciteter, der skaffer efterretning og billede af modstanderen.'],
+['C2IS','Command and Control Information System: et IT-system til føring, fx et BMS eller et stabssystem.'],
+['ADatP-3','NATO-standard for formaterede meldinger (message text formats), så meldinger kan læses af både mennesker og systemer på tværs af nationer.'],
+['NVG (NATO Vector Graphics)','Fælles format for udveksling af kortgrafik og taktiske overlays mellem systemer.'],
+['MIP og MIM','Multilateral Interoperability Programme og dets informationsmodel (MIM): fælles datamodel, så nationernes C2-systemer kan udveksle data automatisk.'],
+['APP-6','NATO’s fælles militære symbolstandard for enheder, udstyr og aktiviteter på kort.'],
+['IaaS og PaaS','Infrastructure as a Service og Platform as a Service: regnekraft, lagring eller færdige platforme leveret som en tjeneste i stedet for egne servere.'],
+['FMI','Forsvarsministeriets Materiel- og Indkøbsstyrelse: anskaffer og vedligeholder forsvarets materiel og IT.'],
+['FKIT','Forsvarets Koncernfælles Informatiktjeneste: forsvarets fælles IT-tjeneste, oprettet i 2006. Organiseringen er siden ændret, så tjek den aktuelle betegnelse.'],
+['SINE','Sikkerhedsnettet: Danmarks fælles TETRA-radionet for beredskaberne, fx politi, brand og ambulance. Vigtigt for samarbejdet mellem forsvar og civile myndigheder.'],
+['CFCS','Center for Cybersikkerhed: Danmarks nationale IT-sikkerhedsmyndighed, oprettet i 2012 som en del af Forsvarets Efterretningstjeneste.'],
+['Mission command','Føring, hvor chefen giver hensigt og rammer, så underordnede kan handle selvstændigt, også når forbindelsen er væk.']);
+GL.sort((a,b)=>a[0].localeCompare(b[0],'da'));
+
+const SCN=[
+{id:'normal',n:'Normal drift'},
+{id:'satcom',n:'SATCOM nede',dl:['satcom'],dn:[],x:['sat'],r:'Satellitforbindelsen er forstyrret eller overbelastet.',lost:'Forbindelsen ud over horisonten via satellit er væk for hovedkvarterer og brigade.',works:'Brigaden har stadig forbindelse bagud via radiolinken til fog-datacentret. Det er PACE i praksis: et alternativ, der ikke afhænger af det samme som det primære.',ask:['Har vi et uafhængigt alternativ til SATCOM for de vigtigste forbindelser?','Hvilke tjenester skal kunne køre over radiolink med lavere kapacitet?','Hvor meget satellitkapacitet er egen, allieret og kommerciel?']},
+{id:'fog',n:'Fog-DC tabt',dl:[],dn:['ddc'],r:'Det deployerbare datacenter er ramt eller har mistet strøm.',lost:'Lokale kopier af data og tjenester i operationsområdet er væk, og radiolinken til brigaden er afbrudt.',works:'Brigaden når stadig hovedkvarter og cloud via SATCOM, men med lav kapacitet og lang forsinkelse. Tunge tjenester bliver langsomme.',ask:['Er der reserve for fog-datacentret, fx et andet sted eller i cloud?','Hvor hurtigt kan tjenesterne startes et andet sted?','Hvilke data går tabt, hvis de lokale kopier forsvinder?']},
+{id:'both',n:'Fog og SATCOM tabt',dl:['satcom'],dn:['ddc'],x:['sat'],r:'Både fog-datacentret og satellitforbindelsen er væk på samme tid.',lost:'Hele den taktiske del er afskåret fra hovedkvarterer og cloud.',works:'Brigade, bataljon og køretøjer arbejder videre lokalt med BMS over radio og mesh (DDIL) og synkroniserer, når forbindelsen kommer igen. Det virker kun, hvis systemerne er bygget til afkoblet drift, og cheferne er trænet i at føre på hensigt.',ask:['Hvilke opgaver kan enhederne løse helt uden forbindelse bagud, og hvor længe?','Er BMS og de andre systemer testet i afkoblet drift?','Hvem træffer beslutninger lokalt, når forbindelsen til højere niveau er væk?']},
+{id:'gnss',n:'GNSS forstyrret',dl:[],dn:[],gnss:[62,22,42],r:'Satellitnavigation forstyrres eller forfalskes i frontområdet.',lost:'Positioner i BMS bliver upræcise, og præcis tid driver. Mange radioer, mesh-net og kryptosystemer bruger GNSS-tid.',works:'Forbindelserne er der stadig, men billedet bliver mindre pålideligt. Reserver er inertinavigation, lokale tidskilder og kortlæsning.',ask:['Har vi alternative kilder til position og tid?','Hvilke systemer holder op med at virke uden præcis tid?','Øver enhederne med GNSS slået fra?']},
+{id:'dc',n:'Strategisk DC ramt af cyberangreb',dl:[],dn:['dc'],r:'Det strategiske datacenter er isoleret efter et cyberangreb.',lost:'Centrale tjenester, arkiver og backup er ikke tilgængelige.',works:'Operationen kører videre på fog og edge. Netop derfor er data og tjenester fordelt i et kontinuum.',ask:['Kan fog og edge køre videre i dage uden det strategiske datacenter?','Hvor ligger backup, og hvor hurtigt kan centrale tjenester genetableres?','Hvem må beslutte at isolere et system under et angreb?']}];
+const SCNI=Object.fromEntries(SCN.map(x=>[x.id,x]));
+const scnState=()=>{const sc=SCNI[S.scn]||SCN[0],st={};if(sc.id==='normal')return{sc,st};const dn=new Set(sc.dn||[]),dl=new Set(sc.dl||[]);
+const reach=skip=>{const ok=l=>!dn.has(l[0])&&!dn.has(l[1])&&!dl.has(l[2])&&!(skip&&l[2]===skip);const seen=new Set(['dc','shq'].filter(r=>!dn.has(r)&&NI[r]));const q=[...seen];while(q.length){const u=q.shift();for(const l of L){if(!ok(l))continue;const v=l[0]===u?l[1]:l[1]===u?l[0]:null;if(v&&!seen.has(v)){seen.add(v);q.push(v)}}}return seen};
+const r1=reach(null),r2=reach('satcom');N.forEach(n=>{if(dn.has(n.id)||(sc.x||[]).includes(n.id))st[n.id]='dead';else if(!r1.has(n.id))st[n.id]='cut';else if(!r2.has(n.id))st[n.id]='lim';else if(sc.gnss&&Math.hypot(n.x-sc.gnss[0],n.y-sc.gnss[1])<sc.gnss[2])st[n.id]='gnss'});return{sc,st}};
+const STL={dead:'Ude af drift',cut:'Afskåret bagud',lim:'Kun via SATCOM',gnss:'Usikker position og tid'};
+
+const dcard=(qs,t='Beslutningskort')=>`<div class="dcard"><h3>${esc(t)}</h3><p class="note" style="margin:0 0 4px">Spørgsmål, du som chef bør have svar på.</p><ol>${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>`;
+const DEC={
+dLag:['Hvilke lag ejer og driver vi selv, og hvilke køber vi som tjeneste?','Er strøm, køling og logistik med i budgettet, når vi køber IT til fronten?','Kan vores applikationer køre på en fælles platform, eller kræver hver leverandør sin egen kasse?','Når et system svigter, kan vi så hurtigt finde ud af, hvilket lag fejlen sidder i?'],
+dNiv:['Hvilke tjenester skal virke på hvert niveau uden forbindelse bagud, og hvor længe?','Er vores PACE-plan uafhængig i alle fire trin, og er den øvet?','Kan vi koble os på et allieret missionsnetværk fra dag ét?','Hvor meget regnekraft skal ud til edge, og hvem vedligeholder den i felten?'],
+dEnv:['Er udstyret testet i de miljøer, vi faktisk skal operere i, fx arktis og by?','Hvor meget brændstof og logistik binder vores IT, og er det med i planlægningen?','Hvordan holder vi den elektromagnetiske signatur nede?','Hvad er planen, når generator eller køling svigter?']};
+
+const LED=[
+{id:'data',n:'Data',h:'Data som strategisk ressource',
+what:'Data binder sensorer, systemer og beslutningstagere sammen. Et fælles datalag samler data fra mange kilder i fælles formater, så alle systemer kan bruge dem uden en særlig integration for hver kombination.',
+why:'Den, der har styr på sine data, kan skifte apps og leverandører ud. Den, der ikke har, er låst. Valg om dataformater, ejerskab og deling er derfor strategiske og kan ikke overlades til det enkelte projekt.',
+kv:[['Dataejerskab','Hver nation og myndighed ejer sine data og bestemmer, hvem der må se dem. Reglerne skal følge data, også i et fælles datalag.'],['Fælles standarder','Fælles formater for positioner, spor, meldinger og symboler. Uden dem skal alt oversættes, og det koster tid.'],['Datakvalitet','Forældede eller forkerte data kan være farligere end ingen data. Brugeren skal kunne se, hvor gamle og sikre data er.'],['Datalag frem for punkt-til-punkt','Når hvert system kobles direkte til hvert andet, vokser antallet af integrationer eksplosivt. Prøv beregneren.']],
+calc:true,
+cs:{t:'Case: Eastern Flank Deterrence Initiative (EFDI)',p:['EFDI ledes af US Army Europe and Africa sammen med allierede langs NATO’s østflanke. Formålet er afskrækkelse. Sensorer og kommandostationer fra mange nationer kobles til ét fælles datalag, mens hver nation beholder ejerskab og kontrol over de data, den leverer.','Selve rygraden flytter kun data. Analysen sker i de C2-systemer, der kobles på, og de kan komme fra forskellige leverandører. Kravet er åben arkitektur. I et eksempel fra Rumænien blev tre radarer fra forskellige producenter samlet i ét nationalt luftbillede på fire dage.','Pointen for chefer: Værdien ligger ikke i den enkelte sensor eller app, men i aftalerne om data, formater og adgang, som gør det muligt at koble nye nationer og systemer på hurtigt.'],src:'Åbne kilder: Breaking Defense 3. december 2026 og army.mil 15. juni 2026. Detaljer kan ændre sig.'},
+ask:['Hvem ejer vores data, og hvem bestemmer, hvem der må se dem?','Stiller vi krav om åbne dataformater og adgang til egne data i alle kontrakter?','Kan vi koble allieredes sensorer og systemer på uden et nyt udviklingsprojekt?','Hvem har ansvaret for datakvalitet, og kan brugeren se, når data er forældede?'],
+trade:['Et fælles datalag giver fleksibilitet, men bliver selv kritisk infrastruktur, der skal beskyttes og have reserve.','Bred deling giver et bedre billede, men gør skaden større, hvis noget bliver kompromitteret.'],
+pit:['At lade hver leverandør eje dataformatet.','At købe en ny app, når problemet i virkeligheden er adgangen til data.'],go:[['data','Fælles datalag'],['flow','Fra sensor til beslutning']]},
+{id:'sw',n:'Software',h:'Software-defineret forsvar',
+what:'Mere og mere af kampkraften ligger i software: radioens bølgeform, sensorernes analyse og C2-systemerne. Software kan forbedres løbende, men kun hvis organisation, kontrakter og godkendelser er bygget til det.',
+why:'Krigen i Ukraine har vist, at især droner og elektronisk krigsførelse ændrer sig på uger. Den, der kun kan opdatere sine systemer hvert andet år, kommer bagud. Anskaffelsesmodellen afgør, hvor hurtigt forbedringer når ud til enhederne.',
+tbl:{h:['','Klassisk anskaffelse','Software-defineret'],r:[['Opdateringstakt','År','Uger'],['Krav','Låst fra start','Justeres løbende sammen med brugerne'],['Sikkerhedsgodkendelse','Én gang ved levering','Løbende og delvist automatiseret'],['Data og grænseflader','Ejes ofte af leverandøren','Ejes af forsvaret'],['Hardware','Hvert system sin egen kasse','Fælles platform til mange apps']]},
+kv:[['DevSecOps','Udvikling, sikkerhed og drift arbejder sammen, så rettelser kan nå ud hurtigt og sikkert.'],['Åben arkitektur','Offentlige grænseflader gør det muligt at skifte enkeltdele og leverandører ud.'],['Leverandørbinding','Når data og grænseflader ejes af leverandøren, bliver hver ændring en ny forhandling.'],['Distribution','Opdateringer skal også nå ud til køretøjer og enheder i felten, ofte over svage forbindelser.']],
+ask:['Hvor lang tid går der i dag, fra en fejl er fundet, til rettelsen er ude hos enhederne?','Ejer vi grænseflader, data og kildekode, eller kun en licens?','Kan vi skifte en leverandør ud uden at skifte hele systemet?','Har vi egne softwarefolk, der kan stille krav og vurdere det, der bliver leveret?'],
+trade:['Hyppige opdateringer holder systemerne relevante, men kræver test, godkendelse og distribution, der kan følge med.','Kommerciel software er hurtig og billig, men kan være svær at kontrollere og hærde.'],
+pit:['At købe et "færdigt" system, der ikke kan ændres uden en ny kontrakt.','At behandle software som hardware med en fast levetid.'],go:[['virt','Virtualisering og containere']]},
+{id:'cyber',n:'Cyber og robusthed',h:'Cyber og robusthed',
+what:'Hvert køretøj, hver radio og hver sensor er en computer og dermed en mulig indgang for en angriber. Robusthed betyder, at systemerne kan tåle angreb og fejl og stadig levere det vigtigste.',
+why:'Et digitaliseret forsvar er stærkere, men også mere sårbart. Chefen skal vide, hvilke funktioner der skal virke under angreb, og hvad planen er, når noget falder ud. Cyber er en del af operationen, ikke kun en IT-opgave.',
+kv:[['Zero trust','Ingen bruger eller enhed er betroet på forhånd, heller ikke på eget net.'],['Segmentering','Et angreb ét sted må ikke kunne sprede sig til resten.'],['Overvågning','Cyberforsvaret ser kun det, der bliver logget og sendt hjem. Afbrudte links giver blinde vinkler.'],['Forsyningskæde','Komponenter og software fra underleverandører skal kunne kontrolleres.'],['Øvelse i degraded mode','Sluk bevidst GNSS, SATCOM eller C2-systemet under øvelser. Prøv "Hvad hvis" på 3D-kortet.']],
+ask:['Hvilke funktioner skal kunne fortsætte, hvis vores netværk er kompromitteret?','Hvornår har vi sidst øvet uden GNSS, SATCOM eller vores C2-system?','Ved vi, hvilke komponenter og hvilken software der indgår i vores systemer, og hvor de kommer fra?','Hvem må beslutte at isolere eller slukke et system under et angreb?'],
+trade:['Stram sikkerhed kan gøre systemer langsomme og besværlige, så brugerne finder omveje.','Mere sammenkobling giver et bedre billede, men en større angrebsflade.'],
+pit:['At øve med systemer, der altid virker.','At se cybersikkerhed som et projekt, der bliver færdigt.'],go:[['scene','Hvad hvis på 3D-kortet'],['zt','Zero trust og datasikkerhed'],['cds','Klassifikationsdomæner']]},
+{id:'folk',n:'Mennesker',h:'Mennesker og organisation',
+what:'Teknologien virker kun med folk, der kan stille den op, drive den, forsvare den og bruge den under pres. Mange af kompetencerne er de samme, som civile virksomheder kæmper om.',
+why:'Hvert nyt system ved fronten kræver specialister i felten, ofte i skiftehold døgnet rundt. Det er tit mennesker, ikke penge eller teknologi, der bliver flaskehalsen.',
+tbl:{h:['Niveau','Hvem driver IT','Vigtigste kompetencer'],r:[['Strategisk','Faste driftscentre, ofte med civile og leverandører','Platform, data, cyberforsvar, softwareudvikling'],['Operativt','Signal- og IT-enheder ved fog-datacentret','Datacenter, netværk, strøm og køling'],['Taktisk','Signaltropper i brigade og bataljon','Radio, mesh, relæ, BMS-administration'],['Edge','Brugerne selv','Enkel fejlfinding og digital disciplin, fx EMCON og opdateringer']]},
+kv:[['Rekruttering og fastholdelse','Konkurrencen med det civile arbejdsmarked kræver karriereveje og løn, der matcher.'],['Chefuddannelse','Chefer og stabe skal kunne bruge data i beslutninger og stille de rigtige krav.'],['Reserve og civile eksperter','Folk med civil IT-erfaring kan være en stor ressource, hvis det er aftalt på forhånd.'],['Brugervenlighed','Et system, der kræver lang uddannelse, bliver valgt fra under stress.']],
+ask:['Har vi folkene til at drive det, vi køber, også i felten og i skiftehold?','Hvor afhængige er vi af leverandørernes teknikere i en krise?','Hvordan uddanner vi chefer og stabe til at bruge data i beslutninger?','Kan reserven og civile eksperter bruges, og er det aftalt på forhånd?'],
+trade:['Drift ved leverandører giver hurtig adgang til ekspertise, men er usikker i krig.','Specialiserede enheder giver høj kvalitet, men kan blive sårbare flaskehalse.'],
+pit:['At købe teknologi uden at budgettere med folk og uddannelse.','At gøre brugeren ansvarlig for kompleksitet, som systemet burde skjule.']},
+{id:'anchor',n:'Forankring (DAF)',h:'Forankring: Deployable Anchor Function',
+what:'Et udsendt hovedkvarter har brug for de samme tjenester som hjemme: mail, chat, video, fælles operationsbillede, planlægningsværktøjer og adgang til missionsnetværket. Forankringen (anchor function) er det faste punkt i NATO’s net, som de udsendte systemer kobler sig på, typisk via satellit eller fast WAN. Herfra får de adgang til NATO’s strategiske infrastruktur og tjenester.',
+why:'Ankeret er en usynlig, men kritisk forudsætning for alt, hvad et udsendt hovedkvarter gør digitalt. Hvor mange ankre der er, hvor meget kapacitet de har, og hvad der sker, når ét falder ud, afgør, om et hovedkvarter kan føre fra dag ét.',
+kv:[['Udsendt node (DPoP)','Deployable Point of Presence: den udsendte netværksnode ved hovedkvarteret. Ifølge NCIA består den af en kerneknude og op til to fjernknuder. Isolerede fjernknuder kobler sig til ankeret via SATCOM.'],['Ankeret (MAF)','Mission Anchor Function: ifølge NCIA ankerpunktet, der forbinder de deployerbare systemer med det statiske miljø, altså NATO’s kommandostruktur. Planlagt ved to faste NATO-steder, så der er en reserve.'],['Forbindelser','Vejen til ankeret kan gå over NATO-kontrollerede og ikke-NATO-kontrollerede, militære og kommercielle forbindelser, også over internettet med krypteret VPN.'],['Hvem','NCI Agency anskaffer og udvikler. NATO’s signalbataljoner (NCISG) stiller de udsendte moduler op og driver dem.']],
+cs:{t:'Hvad siger kilderne om DAF?',p:['Vi har ikke fundet betegnelsen "Deployable Anchor Function" i åbne kilder. NATO’s offentlige udbud bruger "Mission Anchor Function (MAF)" om ankeret for de deployerbare systemer (DCIS). Forklaringen her bygger derfor på MAF og DCIS.','NCIA udbød i 2024 "Provide DCIS Mission Execution Anchor Capability" til ca. 10,4 mio. euro med levering 2025-2027. I 2025 fulgte "Augment DCIS NRF Capability" med udsendte noder til store hovedkvarterer til ca. 61,5 mio. euro og levering 2025-2028.'],src:'Åbne kilder: NCIA-udbudsvarsler 21.3.2024, 6.6.2024 og 16.1.2025, NCIA newsroom 2019 og ACT RFI 22-46 (2022).'},
+ask:['Hvilke ankre er vores udsendte hovedkvarterer koblet til, og hvad sker der, hvis ét falder ud?','Er der kapacitet nok til, at flere hovedkvarterer kan føre samtidig i en krise?','Kan vores nationale systemer kobles direkte på, eller kræver det egne gateways?','Hvor hurtigt kan et nyt hovedkvarter forankres og være oppe at køre?'],
+trade:['Få centrale ankre er billigere og lettere at beskytte, men gør hvert enkelt mere kritisk.','Kommercielle forbindelser giver hurtig kapacitet, men mindre kontrol og større afhængighed af andre.'],
+pit:['At planlægge en udsendelse uden først at sikre forankring og satellitkapacitet.','At antage, at forbindelsen bagud altid er der. Hovedkvarteret skal også kunne arbejde lokalt.'],go:[['anchor','Forankring på 3D-kortet'],['satcom','SATCOM: GEO og LEO'],['fmn','Missionsnetværk (FMN)']]},
+{id:'dic4e',n:'DIC4E',h:'DIC4E: Danish Integrated C4 Environment',
+what:'DIC4E er Danmarks integrerede C4-miljø: den fælles digitale ramme, som føringssystemer som BMS og løsninger til at flytte data mellem klassifikationsniveauer (CDS) skal fungere i. FMI og Hæren demonstrerede DIC4E sammen med BMS og CDS i Oksbøl i november 2025.',
+why:'Målet er et fælles, opdateret situationsbillede for Hærens og Hjemmeværnets enheder: egne styrkers placering, fjendtlige observationer, planer og kommunikation. Fordi DIC4E bygger på NATO-standarder, er det også forudsætningen for, at danske enheder kan dele billede med allierede.',
+kv:[['Hvor i lagmodellen','Primært platform, kernetjenester og data (lag 4, 5 og 7). Det er fundamentet, som applikationer som BMS bygger på.'],['BMS','Viser egne og fjendtlige enheder på et digitalt kort og deler ordrer og meldinger. Se fanen Lag.'],['Cross domain (CDS)','Kontrolleret overførsel af data mellem net med forskellig klassifikation. Se 3D-emnet om klassifikationsdomæner.'],['NATO-standarder','Giver interoperabilitet med allierede og gør det muligt at koble sig på missionsnetværk (FMN) og NATO’s ankre.']],
+cs:{t:'Det ved vi fra åbne kilder',p:['FMI beskriver DIC4E som Danish Integrated C4 Environment. Ved en demonstrationsdag i november 2025 på Hærens Taktiske Træner i Oksbøl viste FMI og Hæren DIC4E sammen med BMS og CDS.','Leverandører, tidsplan og budget fremgår ikke af den kilde, vi har fundet.'],src:'Kilde: FMI, nyhed 3. december 2025.'},
+ask:['Hvilke systemer og enheder skal kobles på DIC4E, og i hvilken rækkefølge?','Hvordan kobles DIC4E til NATO’s missionsnetværk og ankre, når danske enheder er udsendt?','Virker DIC4E og BMS videre lokalt, når forbindelsen bagud er væk?','Hvem driver og videreudvikler miljøet, og har vi folkene til det?'],
+trade:['Et fælles nationalt miljø giver sammenhæng og genbrug, men bliver selv kritisk infrastruktur.','Nationale tilpasninger kan løse danske behov, men må ikke koste interoperabilitet med NATO.'],
+pit:['At se DIC4E som et IT-projekt i stedet for en del af føringsevnen.','At indføre nye systemer uden uddannelse og øvelse i hele kæden.'],go:[['cds','Klassifikationsdomæner'],['anchor','Forankring og nationale net'],['data','Fælles datalag']]}];
+
 const fmt=v=>v>=1000?(v/1000).toLocaleString('da-DK',{maximumFractionDigits:1})+' MW':v>=10?Math.round(v).toLocaleString('da-DK')+' kW':v>=1?v.toLocaleString('da-DK',{maximumFractionDigits:1})+' kW':Math.round(v*1000)+' W';
 const fuel=v=>v>=10000?Math.round(v/1000).toLocaleString('da-DK')+' m³':Math.round(v).toLocaleString('da-DK')+' L';
 const calc=(it,e)=>{const loss=it*.1,cool=(it+loss)/e.k,heat=it*e.heat,tot=it+loss+cool+heat;return{it,loss,cool,heat,tot,gen:tot/e.gen*1.25,fuel:tot*24*.3,hl:it+loss}};
@@ -406,7 +570,7 @@ const envO=()=>ENV.find(e=>e.id===S.env);
 /* chips */
 const chips=(el,arr,key,cb)=>{el.innerHTML=arr.map(a=>`<button class="chip" data-k="${a.id}" aria-pressed="${S[key]===a.id}">${esc(a.n)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S[key]=b.dataset.k;save();cb()}};
 const LAYS=[{id:'all',n:'Alle'},{id:'Cloud',n:'Cloud'},{id:'Fog',n:'Fog'},{id:'Edge',n:'Edge'}];
-const refreshChips=()=>{chips($('#layChips'),LAYS,'lay',all);chips($('#domChips'),DOM.filter(d=>d.id!=='maritime'),'dom',all);chips($('#envChips'),ENV,'env',all);chips($('#envChips2'),ENV,'env',all);chips($('#domChips2'),DOM.filter(d=>d.id!=='all'),'dom',all)};
+const refreshChips=()=>{chips($('#layChips'),LAYS,'lay',all);chips($('#domChips'),DOM.filter(d=>d.id!=='maritime'),'dom',all);chips($('#envChips'),ENV,'env',all);chips($('#envChips2'),ENV,'env',all);chips($('#domChips2'),DOM.filter(d=>d.id!=='all'),'dom',all);chips($('#scnChips'),SCN,'scn',all)};
 
 /* ===== 3D engine (WebGL, MOSAIC-style terrain on real Grafenwöhr data) ===== */
 const fig=$('#fig'),cv=$('#cv'),ov=$('#ov'),ox=ov.getContext('2d');
@@ -558,7 +722,8 @@ SC3.remove(NODEROOT);NODEROOT=new THREE.Group();SC3.add(NODEROOT);MODELS=buildMo
 LP=L.map(l=>{const a=NI[l[0]],b=NI[l[1]],t=l[2],g=t==='fiber'||t==='lan';const A=[a.x,a.y,g?a.bz+.3:a.tz],Bq=[b.x,b.y,g?b.bz+.3:b.tz],len=Math.hypot(Bq[0]-A[0],Bq[1]-A[1]),n=g?Math.max(8,Math.ceil(len/1.5)):28,P2=[];
 for(let i=0;i<=n;i++){const u=i/n;let x=A[0]+(Bq[0]-A[0])*u,y=A[1]+(Bq[1]-A[1])*u,z=A[2]+(Bq[2]-A[2])*u;if(g)z=hAt(x,y)+.35;else if(t==='los'||t==='tac'||t==='mesh')z+=Math.sin(Math.PI*u)*(len*.1+2);P2.push([x,y,z])}return P2});
 builtEnv=e.id;need=true};
-const applyLooks=()=>{N.forEach(n=>{const g=NODEG[n.id];if(g)setLook(g,{sel:n.id===S.sel,a:active(n)?1:.22})});TU.uLay.value=S.lay==='all'?0:{Cloud:1,Fog:2,Edge:3}[S.lay];TU.uGrid.value=0};
+let SS={sc:{id:'normal'},st:{}};
+const applyLooks=()=>{SS=scnState();N.forEach(n=>{const g=NODEG[n.id];if(g)setLook(g,{sel:n.id===S.sel,a:SS.st[n.id]==='dead'?.3:active(n)?1:.22})});TU.uLay.value=S.lay==='all'?0:{Cloud:1,Fog:2,Edge:3}[S.lay];TU.uGrid.value=0};
 
 /* camera */
 const setCam=()=>{const cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch),cy=Math.cos(CAM.yaw),sy=Math.sin(CAM.yaw),T=CAM.T;const E=[T[0]+CAM.R*cp*sy,T[1]+CAM.R*cp*cy,T[2]+CAM.R*sp],f=[-cp*sy,-cp*cy,-sp];let r=[-f[1],f[0],0];const rl=Math.hypot(r[0],r[1])||1;r=[r[0]/rl,r[1]/rl,0];const u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]];V={E,f,r,u,F:(H/2)/Math.tan(FOV/2)};
@@ -592,10 +757,14 @@ c.lineWidth=1.3;DIMS.forEach(([a,b,txt])=>{const y=Y0-7,z=-1;c.strokeStyle=rgb(i
 /* domain overlays */
 if(S.dom==='ems'){let i=0;for(const[id,r]of Object.entries(RADIO)){const n=NI[id];if(!active(n))continue;const gx=n.x,gy=n.y,col2=[255,128,64];c.fillStyle=rgb(col2,.08);path(gcirc(gx,gy,r));c.fill();const ph=((t*.45+i*.17)%1);c.strokeStyle=rgb(col2,.7*(1-ph));c.lineWidth=2;path(gcirc(gx,gy,r*ph));c.stroke();c.strokeStyle=rgb(col2,.45);c.lineWidth=1;path(gcirc(gx,gy,r));c.stroke();i++}}
 if(S.dom==='cyber'){const tc=col('--tdl');N.forEach((n,i)=>{const ph=(t*.6+i*.13)%1;c.strokeStyle=rgb(tc,.8*(1-ph));c.lineWidth=2;path(gcirc(n.x,n.y,2+ph*5,18));c.stroke()})}
+/* what-if scenario: ground rings */
+const SCC={dead:[150,150,150],cut:[214,38,38],lim:[226,150,30],gnss:[255,128,64]};
+if(SS.sc.gnss){const[gx,gy,gr]=SS.sc.gnss,o=[255,128,64];c.fillStyle=rgb(o,.1);path(gcirc(gx,gy,gr,48));c.fill();c.setLineDash([8,6]);c.strokeStyle=rgb(o,.8);c.lineWidth=2;path(gcirc(gx,gy,gr,48));c.stroke();c.setLineDash([]);const ph=(t*.5)%1;c.strokeStyle=rgb(o,.6*(1-ph));path(gcirc(gx,gy,gr*ph,48));c.stroke();lab([gx,gy-gr+4,hAt(gx,gy-gr+4)+2],'GNSS-forstyrrelse',o,'700 14px',1)}
+for(const[id,k]of Object.entries(SS.st)){const n=NI[id];if(!n||n.mt==='sat')continue;const C=SCC[k];c.fillStyle=rgb(C,.16);path(gcirc(n.x,n.y,7));c.fill();c.strokeStyle=rgb(C,.9);c.lineWidth=2;path(gcirc(n.x,n.y,7));c.stroke()}
 /* air drop lines */
 c.setLineDash([2,4]);c.lineWidth=1;N.filter(n=>n.z&&n.mt!=='sat').forEach(n=>{c.strokeStyle=rgb(ink,active(n)?.35:.1);path([[n.x,n.y,hAt(n.x,n.y)],[n.x,n.y,n.bz]]);c.stroke()});c.setLineDash([]);
 /* signal links */
-{let pl=null;L.forEach((l,li)=>{const on=lactive(l),sel=S.lk===li,hi=l[0]===S.sel||l[1]===S.sel,C=col(LCOL[l[2]]),SPp=LP[li].map(p=>prj(p[0],p[1],p[2]));l.sp=SPp;c2Link(c,SPp,C,{type:l[2],on,hi,sel,t});if(sel&&on){const m=SPp[Math.floor(SPp.length/2)];if(m)pl=[m[0],m[1]-14,LT[l[2]][0]+' · '+(KM[l[0]+'-'+l[1]]||'')+' · '+CAP[l[2]],C]}});if(pl)pill(c,...pl)}
+{let pl=null;L.forEach((l,li)=>{const on=lactive(l),sel=S.lk===li,hi=l[0]===S.sel||l[1]===S.sel,C=col(LCOL[l[2]]),SPp=LP[li].map(p=>prj(p[0],p[1],p[2]));l.sp=SPp;c2Link(c,SPp,C,ldead(l)?{off:true,col:[214,38,38],offA:.85}:{type:l[2],on,hi,sel,t});if(sel&&on){const m=SPp[Math.floor(SPp.length/2)];if(m)pl=[m[0],m[1]-14,LT[l[2]][0]+' · '+(KM[l[0]+'-'+l[1]]||'')+' · '+CAP[l[2]],C]}});if(pl)pill(c,...pl)}
 /* selection ring */
 const sn=NI[S.sel];if(sn){const ph=(t*.8)%1,gx=sn.x,gy=sn.y;c.strokeStyle=rgb(acc,.9);c.lineWidth=2.4;path(gcirc(gx,gy,6));c.stroke();c.strokeStyle=rgb(acc,.6*(1-ph));c.lineWidth=2;path(gcirc(gx,gy,6+ph*8));c.stroke()}
 /* place names from the map */
@@ -605,12 +774,15 @@ const SYMR=[];N.forEach(n=>{n.sym=null});const ord=N.slice().sort((p,q)=>(q.id==
 for(const n of ord){const on=active(n),tp=prj(n.x,n.y,n.tz);if(!tp)continue;const sd=SYM[n.id],sel=n.id===S.sel,w=27,hg=15;let x=tp[0],y=tp[1]-20,k=0;const hit=()=>SYMR.some(r=>x-w/2-2<r[2]&&x+w/2+2>r[0]&&y-hg/2-9<r[3]&&y+hg/2+2>r[1]);while(k<2&&hit()){y-=11;k++}if(y<22||y>H-8||x<-30||x>W+30)continue;if(!sel&&hit()){c.globalAlpha=on?.9:.25;c.fillStyle=rgb(blue);c.beginPath();c.arc(tp[0],tp[1]-3,3.5,0,6.2832);c.fill();c.globalAlpha=1;if(on)n.sym=[tp[0],tp[1]-3];continue}
 const fr=sel?acc:mix(blue,[150,165,170],.35);c.globalAlpha=on?.92:.2;c.strokeStyle=rgb(fr,.35);c.lineWidth=.8;c.beginPath();c.moveTo(tp[0],tp[1]);c.lineTo(x,y+hg/2);c.stroke();
 symShape(c,sd[0],x,y,w,hg);c.fillStyle='rgba(6,14,18,.78)';c.fill();c.lineWidth=sel?1.6:1;c.strokeStyle=rgb(fr,sel?1:.85);c.stroke();if(sd[0]==='inst'){c.fillStyle=rgb(fr);c.fillRect(x-4,y-hg/2-2.5,8,2.5)}
+for(const[id,k]of Object.entries(SS.st)){const n=NI[id];if(!n)continue;const C=SCC[k],q=n.sym||(n.sp&&[n.sp[0],n.sp[1]]);if(!q)continue;if(k==='dead'){c.lineWidth=7;c.strokeStyle=rgb(bg,.9);for(let i=0;i<2;i++){c.beginPath();c.moveTo(q[0]-11,q[1]-11);c.lineTo(q[0]+11,q[1]+11);c.moveTo(q[0]+11,q[1]-11);c.lineTo(q[0]-11,q[1]+11);c.stroke();c.lineWidth=3.5;c.strokeStyle='rgba(214,38,38,.95)'}LB.push([0,null,STL[k],[255,120,110],'700 13px',[q[0],q[1]-30]])}}
+for(const k of['cut','lim','gnss']){const ns=N.filter(n=>SS.st[n.id]===k&&!n.z);if(!ns.length)continue;const cx=ns.reduce((a,n)=>a+n.x,0)/ns.length,cy=Math.max(...ns.map(n=>n.y))+11;LB.push([0,[cx,cy,hAt(cx,cy)+1],STL[k]+' ('+N.filter(n=>SS.st[n.id]===k).length+')',SCC[k],'700 15px'])}
 c.textAlign='center';c.textBaseline='middle';c.font='600 9.5px "IBM Plex Mono",ui-monospace,monospace';c.fillStyle=rgb(sel?acc:mix(ink,[0,0,0],.12));c.fillText(sd[1],x,y+(sd[0]==='air'||sd[0]==='space'?2:.5));if(sd[2]){c.font='600 8.5px "IBM Plex Mono",ui-monospace,monospace';c.fillStyle=rgb(fr,.9);c.fillText(sd[2],x,y-hg/2-(sd[0]==='inst'?7:5))}c.textBaseline='alphabetic';c.globalAlpha=1;
 if(on){n.sym=[x,y];if(S.names||sel)LB.push([sel?0:4,null,n.s,sel?acc:mix(ink,[0,0,0],.2),sel?'600 11px':'500 10.5px',[x,y+hg/2+12]])}SYMR.push([x-w/2,y-hg/2-14,x+w/2,y+hg/2])}
 LB.sort((a,b)=>a[0]-b[0]);const placed=SYMR.slice();c.textAlign='center';for(const[pr,p,txt,C,f,sc]of LB){const s=sc||prj(p[0],p[1],p[2]);if(!s||s[0]<-40||s[0]>W+40||s[1]<14||s[1]>H-6)continue;c.font=f+' Barlow,system-ui,sans-serif';const w=c.measureText(txt).width+8,r=[s[0]-w/2,s[1]-15,s[0]+w/2,s[1]+4];if(pr>0&&placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;placed.push(r);c.lineWidth=4;c.strokeStyle=rgb(bg,.92);c.strokeText(txt,s[0],s[1]);c.fillStyle=rgb(C);c.fillText(txt,s[0],s[1])}};
 const drawScene=()=>{need=true};
 /* signal links: tactical C2 overlay (thin muted lines, gliding chevrons, status) */
 const C2D={fiber:[],lan:[],los:[],tac:[],satcom:[2,5],mesh:[5,4],tdl:[8,3,2,3]},C2W={fiber:2,lan:1.2,los:1.8,tac:1.4,satcom:1.4,mesh:1.4,tdl:1.6};
+const ldead=l=>{const sc=SS.sc;if(sc.id==='normal')return false;const d=[...(sc.dn||[]),...(sc.x||[])];return(sc.dl||[]).includes(l[2])||d.includes(l[0])||d.includes(l[1])};
 const c2Link=(c,SP,C,o)=>{const segs=[];let cur=[];for(const s of SP){if(!s){if(cur.length>1)segs.push(cur);cur=[];continue}cur.push(s)}if(cur.length>1)segs.push(cur);if(!segs.length)return;
 const st=()=>{for(const g of segs){c.beginPath();c.moveTo(g[0][0],g[0][1]);for(let i=1;i<g.length;i++)c.lineTo(g[i][0],g[i][1]);c.stroke()}};
 if(o.off){c.setLineDash([4,5]);c.lineWidth=1.3;c.strokeStyle=rgb(o.col||C,o.offA??.35);st();c.setLineDash([]);return}
@@ -656,6 +828,7 @@ const NC=[[77,127,184],[47,147,132],[190,170,110]],NP=[[-22,-10],[22,-10],[0,15]
 const ZTN=[0,1,2,3,4,5].map(i=>{const a=i/6*6.2832+.4;return[Math.cos(a)*14,Math.sin(a)*12]});
 const VB=[[-10,0],[-10,1],[0,0],[0,1],[10,0],[10,1]],VC=[[214,120,60],[80,150,210],[120,180,90],[200,90,140],[230,180,60],[110,110,200]];
 
+const DLS=[[-28,-12],[-28,0],[-28,12]];
 const TOPS=[
 {id:'overblik',n:'Overblik: hele kamppladsen',d:'Fra datacenter til soldat på ét kort',k:'oversigt kort cloud fog edge c2 c4 bms niveauer'},
 {id:'mesh',n:'Mesh-netværk (MANET)',d:'Radioer der sender videre for hinanden og heler sig selv',k:'manet mesh ad hoc radio netværk selvhelende hop routing',b:[-34,34,-22,22,6],yaw:-.45,pitch:.85,h:(x,y)=>(fbm(x*.07,y*.07,4)-.45)*3.2,
@@ -714,6 +887,32 @@ const R=[D.gp(NP[s][0]-3,NP[s][1],3.2),D.gp(...gw[s],1.8),core,D.gp(...gw[d],1.8
 D.lab([core[0],core[1],core[2]+3],'Fælles kerne',D.ink,0);D.lab(D.gp(...gw[0],4),'Gateway',D.ink,5);
 D.cap('Nation '+'ABC'[s]+' deler information med nation '+'ABC'[d]+' gennem den fælles kerne. Standarder, tjenester og procedurer er aftalt før missionen.')},
 tx:{what:'Federated Mission Networking (FMN) er NATO’s ramme for, hvordan nationer på forhånd aftaler standarder, tjenester og procedurer, så deres netværk kan kobles sammen i ét missionsnetværk fra dag ét.',why:'Uden fælles aftaler tager det uger eller måneder at koble nationer sammen, og imens deler man information med papir og forbindelsesofficerer. Krav om FMN-overholdelse bør stå i enhver anskaffelse af C2-systemer.',ask:['Overholder vores systemer de gældende FMN-specifikationer?','Hvor lang tid tager det i dag at koble os på et missionsnetværk?','Hvilke tjenester skal vi kunne levere til og modtage fra allierede?','Øver vi tilkoblingen jævnligt sammen med allierede?'],trade:['Nationale særløsninger kan være hurtigere at indføre, men koster interoperabilitet.','Fælles standarder kan betyde kompromiser med nationale ønsker.'],pit:['At købe et system og først bagefter spørge, om det kan tale med allierede.']}},
+{id:'data',n:'Fælles datalag og dataejerskab',d:'Mange nationers sensorer i ét billede, med ejerskabet i behold',k:'data datalag data fabric ejerskab deling standarder åben arkitektur efdi østflanken nationer luftbillede interoperabilitet',b:[-36,36,-22,20,10],yaw:-.3,pitch:.85,
+build:(A,G)=>{DLS.forEach((p,i)=>A(M=>{G.bld(M,p[0],p[1],4,3,2.2,mix(G.K.con,NC[i],.4));G.mast(M,p[0]-4,p[1]+1,6);G.dish(M,p[0]+3.5,p[1]+1,1.2)}));A(M=>{G.bld(M,0,0,7,6,3,G.K.white);G.srv(M,-2,4.4,2.2);G.srv(M,0,4.4,2.2);G.srv(M,2,4.4,2.2)});A(M=>{G.bld(M,0,-17,5,3,2.4);G.dish(M,4,-17,1)},'cl');A(M=>G.bld(M,26,-9,7,5,3.2));A(M=>G.ifv(M,26,3));A(M=>{G.person(M,24,12);G.person(M,26,13)})},
+dyn:(D,t)=>{const ph=t%16,s=Math.floor(ph/4),core=[0,0],U=[[26,-9],[26,3],[25,12.5]],g=[180,180,180];
+const dots=(a,b,cl,n=3,sp=.35,off=0)=>{for(let k=0;k<n;k++){const u=(t*sp+k/n+off)%1;D.ring(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,.9,cl,{fill:.95,a:1})}};
+DLS.forEach((p,i)=>{dots(p,core,NC[i],3,.3,i*.13);D.lab(D.gp(p[0],p[1],5),'Nation '+'ABC'[i],NC[i],1,'700 14px')});
+D.ring(0,0,6.5,D.acc,{fill:s===1||s===3?.14:.06,a:s===1||s===3?.9:.5});
+const fl=s===3?false:true;if(fl)dots([0,-15],core,g,2,.2);else{D.x(D.gp(0,-9,2));D.lab(D.gp(0,-17,5),'Forbindelse bagud: afbrudt',D.red,0)}
+if(s>=1)U.forEach((u,i)=>dots(core,u,D.acc,3,.35,i*.2));
+if(s===2){D.ring(DLS[2][0],DLS[2][1],5,NC[2],{a:1});D.lab(D.gp(DLS[2][0],DLS[2][1]+5,2),'Deler kun et udsnit',NC[2],0);D.ring(U[2][0],U[2][1],4,D.green,{a:1});D.lab(D.gp(U[2][0],U[2][1]+4.5,1.5),'Ser kun det, brugeren må se',D.green,0)}
+D.lab(D.gp(0,0,6),s===0?'Datalag':'Fælles format, ét billede',D.acc,0,'700 14px');if(s!==3)D.lab(D.gp(0,-17,5),'Cloud',D.ink,3);
+D.lab(D.gp(26,-9,6),'Stab',D.ink,2);D.lab(D.gp(26,3,4.5),'BMS i køretøj',D.ink,2);
+D.cap(['Tre nationers sensorer leverer data i hver deres format til et fælles datalag.','Datalaget oversætter til fælles formater og samler ét billede, som stabe og enheder kan abonnere på.','Hver nation ejer sine data og bestemmer selv, hvem der må se hvad. Reglerne følger data, også når de deles.','Forbindelsen bagud er væk, men datalaget kører videre lokalt og synkroniserer, når den kommer igen.'][s])},
+tx:{what:'Et fælles datalag samler data fra mange sensorer og systemer i fælles formater, så alle brugere kan få ét billede uden en særlig integration for hver kombination. Hver dataejer bestemmer selv, hvem der må se hvad.',why:'Når nye nationer, sensorer og systemer hurtigt skal kobles sammen, er det aftalerne om data, formater og adgang, der afgør tempoet, ikke den enkelte sensor eller app. Det er beslutninger, der skal tages på chefniveau.',ask:['Hvem ejer vores data, og hvem bestemmer, hvem der må se dem?','Kræver vi åbne formater og adgang til egne data i alle kontrakter?','Kan vi koble allieredes sensorer på uden et nyt udviklingsprojekt?','Virker datalaget videre lokalt, når forbindelsen bagud forsvinder?'],trade:['Et fælles datalag giver fleksibilitet, men bliver selv kritisk infrastruktur.','Bred deling giver et bedre billede, men større skade ved kompromittering.'],pit:['At lade leverandøren eje dataformatet.','At koble systemer sammen to og to i stedet for gennem et fælles lag.'],cs:{t:'Case: EFDI på østflanken',p:'Eastern Flank Deterrence Initiative, ledet af US Army Europe and Africa med allierede, kobler mange nationers sensorer og kommandostationer til ét fælles datalag, mens hver nation beholder kontrollen med sine data. I Rumænien blev tre radarer fra forskellige producenter samlet i ét luftbillede på fire dage. Mere under fanen Ledelse.',src:'Åbne kilder: Breaking Defense 3.12.2026, army.mil 15.6.2026.'}}},
+{id:'anchor',n:'Forankring (anchor) af udsendte hovedkvarterer',d:'Hvordan et udsendt hovedkvarter kobles på NATO’s faste net',k:'anchor anker forankring daf maf mission anchor function dcis dpop udsendt hovedkvarter reachback ncia ncisg dic4e nationalt net gateway',b:[-38,38,-20,22,22],yaw:-.3,pitch:.8,
+build:(A,G)=>{A(M=>{G.bld(M,-31,0,7,10,4.5,G.K.white);G.srv(M,-34,7,2.6);G.srv(M,-32,7,2.6);G.srv(M,-30,7,2.6)});A(M=>{G.bld(M,-13,-9,5,4,2.8);G.dish(M,-9.5,-11,1.3)},'aA');A(M=>{G.bld(M,-13,10,5,4,2.8);G.dish(M,-9.5,12,1.3)},'aB');A(M=>G.sat(M,6,-4,18,1));A(M=>{G.cont(M,24,-4);G.truck(M,25,-.5);G.dish(M,30,-6,1.2)});A(M=>{G.bld(M,25,13,5,4,2.6,mix(G.K.con,[200,60,60],.35));G.mast(M,29,15,6)})},
+dyn:(D,t)=>{const s=Math.floor((t%16)/4),HQ=[24,-3],SA=[6,-4],AA=[-13,-9],AB=[-13,10],CO=[-31,0],NA=[25,13],dn=[200,60,60];
+const dots=(a,b,cl,n=3,sp=.35,off=0)=>{for(let k=0;k<n;k++){const u=(t*sp+k/n+off)%1;D.ring(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,.9,cl,{fill:.95,a:1})}};
+const lav=[120,110,220],act=s===2?AB:AA;
+dots(HQ,SA,lav,3,.3);dots(SA,act,lav,3,.3,.15);
+if(s>=1)dots(act,CO,D.acc,3,.3);if(s===1)dots(CO,act,D.acc,2,.25,.5);
+if(s===2){D.m.aA.a=.3;D.x(D.gp(AA[0],AA[1],4));D.lab(D.gp(AA[0],AA[1]+5,2),'Anker A ude af drift',D.red,0)}
+D.ring(act[0],act[1],5,D.acc,{fill:.12,a:.9});
+if(s===3){D.ring(NA[0],NA[1],5,dn,{fill:.12,a:.9});dots(NA,HQ,dn,3,.35);dots(HQ,NA,D.acc,2,.3,.5);D.lab(D.gp(25,7.5,2),'Gateway',D.ink,0)}
+D.lab(D.gp(-31,0,7),'NATO’s faste net og tjenester',D.ink,1,'700 14px');if(s!==2)D.lab(D.gp(AA[0],AA[1],5),'Anker A',s===2?D.ink:D.acc,1);D.lab(D.gp(AB[0],AB[1],5),'Anker B',s===2?D.acc:D.ink,1);D.lab([6,-4,22],'Satellit',D.ink,4);D.lab(D.gp(24,-3,5),'Udsendt HQ (DPoP)',D.ink,1,'700 14px');D.lab(D.gp(25,13,5),'Nationalt net, fx DIC4E',dn,2);
+D.cap(['Det udsendte hovedkvarter har sin egen netværksnode (DPoP). Den forbinder sig via satellit eller fast forbindelse til et anker i NATO’s faste net.','Ankeret er porten: her ender forbindelsen, og herfra får hovedkvarteret adgang til NATO’s tjenester, data og missionsnetværk.','Falder ét anker ud, skifter forbindelsen til et andet. Derfor er der mere end ét.','Nationale C4-miljøer, fx det danske DIC4E, skal kunne kobles på via gateways og fælles NATO-standarder, så alle deler det samme billede.'][s])},
+tx:{what:'Et udsendt hovedkvarter kobler sig på NATO’s faste net gennem et anker (anchor function). Den udsendte node kaldes en DPoP, og ankeret står på et fast NATO-sted. Herfra får hovedkvarteret de samme tjenester som hjemme.',why:'Uden et anker er et udsendt hovedkvarter en ø. Antallet af ankre, deres kapacitet og reserven bestemmer, hvor mange hovedkvarterer der kan føre samtidig, og hvor robust det er.',ask:['Hvilke ankre er vores udsendte hovedkvarterer koblet til, og hvad er reserven?','Er der kapacitet nok, hvis mange hovedkvarterer skal føre samtidig?','Hvordan kobles vores nationale C4-miljø på, fx DIC4E?','Hvad kan hovedkvarteret, hvis forbindelsen til ankeret forsvinder?'],trade:['Få ankre er lettere at drive og beskytte, men hvert enkelt bliver mere kritisk.','Satellit giver rækkevidde, men begrænset kapacitet og lang forsinkelse.'],pit:['At planlægge en udsendelse uden at sikre forankring og satellitkapacitet først.'],cs:{t:'Om betegnelserne',p:'Åbne NATO-kilder bruger Mission Anchor Function (MAF) om ankeret for de deployerbare systemer (DCIS). Betegnelsen Deployable Anchor Function (DAF) har vi ikke fundet offentligt beskrevet. Mere under fanen Ledelse.',src:'Åbne kilder: NCIA-udbudsvarsler 2024-2025.'}}},
 {id:'cds',n:'Klassifikationsdomæner',d:'Adskilte netværk og kontrolleret overførsel',k:'klassifikation domæne cross domain cds sikkerhed adskillelse gateway netværk niveau',b:[-32,32,-16,16,8],yaw:-.3,pitch:.82,
 build:(A,G)=>{A(M=>{G.srv(M,-22,-3);G.srv(M,-22,0);G.srv(M,-22,3);G.bld(M,-12,5,4,3,2.4)});A(M=>{G.srv(M,22,-3);G.srv(M,22,0);G.srv(M,22,3);G.bld(M,12,5,4,3,2.4)});A(M=>{for(let y=-15;y<=15;y+=2){if(Math.abs(y)<3)continue;M.B(0,y,G.z(0,y),.25,2,1.6,G.K.grey)}});A(M=>{const b=G.z(0,0);M.B(0,0,b,3,3,2.6,G.K.white);M.B(0,0,b+2.6,3.2,3.2,.2,G.K.roof)})},
 dyn:(D,t)=>{const red=[200,70,60],grn=[40,150,90];D.ring(-16,0,12,red,{fill:.1,a:.6});D.ring(16,0,12,grn,{fill:.1,a:.6});
@@ -757,7 +956,7 @@ tx:{what:'En PACE-plan beskriver fire lag af kommunikation: Primary, Alternate, 
 const TOPI=Object.fromEntries(TOPS.map(t=>[t.id,t]));
 
 let TOPROOT=new THREE.Group();SC3.add(TOPROOT);
-const TANC={mesh:[-60,40],cfe:[0,-5],ddil:[-40,70],satcom:[30,-45],ddc:[-25,45],fmn:[-55,-55],cds:[20,65],zt:[62,-55],virt:[-75,5],flow:[5,30],pace:[5,-68]};
+const TANC={mesh:[-60,40],cfe:[0,-5],ddil:[-40,70],satcom:[30,-45],ddc:[-25,45],fmn:[-55,-55],cds:[20,65],zt:[62,-55],virt:[-75,5],flow:[5,30],pace:[5,-68],data:[-15,50],anchor:[-40,-20]};
 const relayAnchor=()=>{let best=[0,0],bs=-1e9;for(let x=-60;x<=60;x+=4)for(let y=-80;y<=80;y+=4){const s=hAt(x,y)-Math.max(hAt(x-26,y),hAt(x+26,y));if(s>bs){bs=s;best=[x,y]}}return best};
 const buildTopic=()=>{const tp=TOPI[S.topic];if(!tp||!tp.b)return;const e=envO(),an=TANC[tp.id]||(TANC[tp.id]=relayAnchor());TS={tp,models:[],m:{},env:e.id,ax:an[0],ay:an[1],h0:hAt(an[0],an[1])};
 SC3.remove(TOPROOT);TOPROOT=new THREE.Group();TOPROOT.position.set(TS.ax,TS.h0-1.2,TS.ay);SC3.add(TOPROOT);
@@ -793,7 +992,8 @@ if(W){const hm=camHome();CAM.T=hm.T;CAM.R=hm.R}CAM.goal=null;need=true;drawSide(
 
 /* side panel */
 const linksOf=id=>L.filter(l=>l[0]===id||l[1]===id).map(l=>({o:NI[l[0]===id?l[1]:l[0]],t:l[2],k:l[0]+'-'+l[1]}));
-const drawSide=()=>{if(isTopic()){const tp=TOPI[S.topic],x=tp.tx,li=a=>`<ul>${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;$('#side').innerHTML=`<div class="card"><h2>${esc(tp.n)}</h2><p>${esc(x.what)}</p><div class="envbox" style="border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)"><b>Hvorfor det betyder noget for dig som chef</b><br>${esc(x.why)}</div><h3>Spørgsmål du bør stille</h3>${li(x.ask)}<h3>Afvejninger</h3>${li(x.trade)}<h3>Typiske faldgruber</h3>${li(x.pit)}</div>`;return}const n=NI[S.sel],e=envO();let h='';
+const drawSide=()=>{SS=scnState();if(isTopic()){const tp=TOPI[S.topic],x=tp.tx,li=a=>`<ul>${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;$('#side').innerHTML=`<div class="card"><h2>${esc(tp.n)}</h2><p>${esc(x.what)}</p><div class="envbox" style="border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)"><b>Hvorfor det betyder noget for dig som chef</b><br>${esc(x.why)}</div><h3>Afvejninger</h3>${li(x.trade)}<h3>Typiske faldgruber</h3>${li(x.pit)}${x.cs?`<div class="case"><b>${esc(x.cs.t)}</b><br>${esc(x.cs.p)}<small>${esc(x.cs.src)}</small></div>`:''}${dcard(x.ask)}</div>`;return}const n=NI[S.sel],e=envO();let h='';
+if(SS.sc.id!=='normal'){const sc=SS.sc,cnt=k=>Object.values(SS.st).filter(v=>v===k).length,tags=Object.keys(STL).filter(k=>cnt(k)).map(k=>`<span class="stat ${k==='gnss'?'lim':k}">${STL[k]}: ${cnt(k)}</span>`).join('');h+=`<div class="card"><h2>Hvad hvis: ${esc(sc.n)}</h2><p class="lead" style="margin-bottom:6px">${esc(sc.r)}</p><div>${tags}</div><div class="kv"><div><b>Det falder ud</b>${esc(sc.lost)}</div><div><b>Det virker stadig</b>${esc(sc.works)}</div></div>${dcard(sc.ask)}</div>`}
 if(S.dom!=='all'){const d=DOM.find(x=>x.id===S.dom);h+=`<div class="card"><h2>${esc(d.n)}</h2><p>${esc(d.r)}</p><div class="kv">${d.p.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div></div>`}
 if(n){const ls=linksOf(n.id);let eb='';if(n.it){const c=calc(n.it,e);eb=`<div class="envbox"><b>I miljøet ${esc(e.n.toLowerCase())}</b><br>Typisk IT-last ${fmt(n.it)} giver et samlet strømbehov på ca. ${fmt(c.tot)} og ca. ${fuel(c.fuel)} diesel i døgnet. ${esc(e.p[0])}</div>`}
 h+=`<div class="card"><h2>${esc(n.n)}</h2><div class="tags"><span class="tag">${esc(n.ech)}</span><span class="tag ${n.cfe}">${n.cfe}</span>${n.dom.map(d=>`<span class="tag">${esc(DOM.find(x=>x.id===d).n)}</span>`).join('')}</div><p>${esc(n.what)}</p><div class="kv"><div><b>Hardware</b>${esc(n.hw)}</div><div><b>Software og tjenester</b>${esc(n.sw)}</div><div><b>Forbindelser</b><ul>${ls.map(x=>`<li>${esc(x.o.n)}: ${esc(LT[x.t][0])}, ${esc(KM[x.k]||'')}, ${esc(CAP[x.t])}</li>`).join('')}</ul></div><div><b>Begrænsninger og risici</b>${esc(n.risk)}</div></div>${eb}</div>`}
@@ -837,6 +1037,21 @@ $('#outs').innerHTML=[['Samlet strømbehov',fmt(c.tot)],['Varme der skal fjernes
 $('#envT').textContent=e.n+' · '+e.t;$('#envR').textContent=e.r+' Dimensionerende udetemperatur ca. '+e.d+' °C, kølefaktor ca. '+String(e.k).replace('.',',')+(e.gen<1?', generator nedjusteret til ca. '+Math.round(e.gen*100)+' %':'')+'.';$('#envP').innerHTML=e.p.map(x=>`<li>${esc(x)}</li>`).join('')};
 const drawDomCard=()=>{const d=DOM.find(x=>x.id===S.dom);const el=$('#domCard');if(!d||d.id==='all'){el.innerHTML='<p>Vælg et domæne for at se, hvad der bliver vigtigt dér. Valget gælder også 3D-kortet.</p>';return}el.innerHTML=`<h2>${esc(d.n)}</h2><p>${esc(d.r)}</p><div class="kv">${d.p.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div>`};
 
+/* decision cards on tabs */
+Object.entries(DEC).forEach(([id,q])=>{$('#'+id).innerHTML=dcard(q)});
+/* leadership tab */
+const drawLed=()=>{const x=LED.find(l=>l.id===S.led)||LED[0],li=a=>`<ul>${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+$('#ledChips').innerHTML=LED.map(l=>`<button class="chip" data-k="${l.id}" aria-pressed="${l.id===x.id}">${esc(l.n)}</button>`).join('');
+let h=`<div class="two"><div class="card"><h2>${esc(x.h)}</h2><p>${esc(x.what)}</p><div class="envbox" style="border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)"><b>Hvorfor det betyder noget for dig som chef</b><br>${esc(x.why)}</div><div class="kv">${x.kv.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div></div><div>`;
+if(x.calc)h+=`<div class="card"><h2>Integrationer: punkt-til-punkt eller datalag</h2><div class="lbl">Antal systemer, der skal dele data: <b id="nsv"></b></div><input type="range" id="nsys" min="2" max="40" step="1" value="${S.nsys}" aria-label="Antal systemer"><div class="outs" id="nso"></div><p class="note">Med punkt-til-punkt skal hvert par af systemer have sin egen integration. Med et fælles datalag skal hvert system kun kobles på én gang.</p></div>`;
+if(x.tbl)h+=`<div class="card scroll"><table><thead><tr>${x.tbl.h.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${x.tbl.r.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<td><b>${esc(c)}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+if(x.cs)h+=`<div class="case"><b>${esc(x.cs.t)}</b>${x.cs.p.map(p=>`<p style="margin:8px 0 0">${esc(p)}</p>`).join('')}<small>${esc(x.cs.src)}</small></div>`;
+h+=`<div class="card"><h3 style="margin-top:0">Afvejninger</h3>${li(x.trade)}<h3>Typiske faldgruber</h3>${li(x.pit)}${x.go?`<div class="go">${x.go.map(g=>`<button class="chip" data-go="${g[0]}">${esc(g[1])} →</button>`).join('')}</div>`:''}</div>${dcard(x.ask)}</div></div>`;
+$('#ledBody').innerHTML=h;const r=$('#nsys');if(r){const up=()=>{const n=+r.value;S.nsys=n;save();$('#nsv').textContent=n;$('#nso').innerHTML=[['Punkt-til-punkt',n*(n-1)/2],['Fælles datalag',n]].map(q=>`<div class="out"><small>${q[0]}</small><div class="big">${q[1].toLocaleString('da-DK')}</div><small>integrationer</small></div>`).join('')};r.oninput=up;up()}};
+$('#ledChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.led=b.dataset.k;save();drawLed()};
+$('#ledBody').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;location.hash=b.dataset.go};
+drawLed();
+
 /* glossary */
 const drawGl=()=>{const q=$('#q').value.trim().toLowerCase();const r=GL.filter(g=>!q||(g[0]+' '+g[1]).toLowerCase().includes(q));$('#gl').innerHTML=r.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');$('#none').hidden=r.length>0};
 $('#q').oninput=drawGl;
@@ -872,7 +1087,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{CC
 requestAnimationFrame(loop);
 
 /* routing */
-const VIEWS=['scene','lag','niv','env','ord'];
+const VIEWS=['scene','lag','niv','env','led','ord'];
 const route=()=>{let v=location.hash.slice(1),tv=null;if(TOPI[v]&&TOPI[v].b){tv=v;v='scene'}else if(!VIEWS.includes(v))v='scene';if(v==='scene'){const nt=tv||'overblik';if(nt!==S.topic||!fig.dataset.init){S.topic=nt;fig.dataset.init='1';applyTopic()}}VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));hideT();$('#main').scrollTop=0;requestAnimationFrame(()=>{resize();need=true;drawStack()})};
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const hv=b.dataset.v==='scene'&&isTopic()?S.topic:b.dataset.v;if(location.hash==='#'+hv)route();else location.hash=hv};
 addEventListener('hashchange',route);
@@ -880,6 +1095,7 @@ addEventListener('hashchange',route);
 function all(){refreshChips();if(isTopic()){if(!TS||TS.env!==S.env||TS.tp.id!==S.topic)buildTopic()}else if(builtEnv!==S.env)buildWorld();need=true;drawSide();drawCalc();drawDomCard()}
 const ro2=new ResizeObserver(drawStack);ro2.observe(sv2);
 drawLegend();drawGl();all();route();
+{const iv=$('#intro'),cl=()=>{iv.hidden=true},op=()=>{iv.hidden=false;$('#introX').focus()};$('#introX').onclick=cl;$('#introGo').onclick=cl;iv.addEventListener('click',e=>{if(e.target===iv)cl()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!iv.hidden)cl()});$('#introOpen').onclick=op}
 }
 </script>
 </body>

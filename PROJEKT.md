@@ -10,11 +10,12 @@
 
 | Fane | Indhold |
 |---|---|
-| 3D-kort | Overblik over hele kamppladsen på Grafenwöhr-kortet samt en søgbar menu med 12 emne-illustrationer |
+| 3D-kort | Overblik over hele kamppladsen på Grafenwöhr-kortet med "Hvad hvis"-scenarier samt en søgbar menu med 14 emne-illustrationer |
 | Lag | 3D-lagmodel fra strøm og køl til beslutning, "Hvor sidder BMS?" og trinene fra C2 til C5ISR |
 | Niveauer | Strategisk, operativt, taktisk og tactical edge sammenholdt med cloud, fog og edge, PACE-eksempel, FMN og NATO Digital Backbone |
 | Miljø | 7 miljøer, strøm- og kølingsberegner, domæner (land, luft, rum, cyber, spektrum og maritim) |
-| Ordbog | Cirka 40 begreber, som man kan søge i |
+| Ledelse | Temaer om data (med EFDI som case), software, cyber og robusthed, mennesker, forankring (DAF/MAF) og DIC4E, hver med beslutningskort |
+| Ordbog | Cirka 85 begreber og forkortelser fra NATO og det danske forsvar, som man kan søge i |
 
 **Emne-illustrationer:** mesh-netværk (MANET), cloud/fog/edge, DDIL, SATCOM (GEO og LEO), radiolink og relæ, deployerbart datacenter, missionsnetværk (FMN), klassifikationsdomæner, zero trust, virtualisering, fra sensor til beslutning samt PACE og redundans.
 
